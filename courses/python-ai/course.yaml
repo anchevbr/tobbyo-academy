@@ -68,14 +68,16 @@ parts:
           - { id: checkpoint-receipt-printer, title: "Checkpoint: receipt printer", minutes: 45 }
       - id: m03
         title: Making decisions
-        summary: "Compare values and let your programs choose what to do with if, elif and else."
+        summary: "Ask yes-or-no questions with comparisons, then let your programs choose what to do with if, elif and else."
         lessons:
-          - { id: booleans-and-comparisons, title: "True, False and comparisons", minutes: 30 }
-          - { id: if-else, title: "if and else", minutes: 30 }
-          - { id: elif, title: "Choosing between many options", minutes: 30 }
-          - { id: and-or-not, title: "Combining conditions", minutes: 30 }
-          - { id: truthiness-and-pitfalls, title: "Truthiness and common pitfalls", minutes: 25 }
-          - { id: checkpoint-ticket-machine, title: "Checkpoint: ticket machine", minutes: 35 }
+          - { id: booleans-and-comparisons, title: "True, False and comparisons", minutes: 35 }
+          - { id: if-statements, title: "Making a choice with if", minutes: 35 }
+          - { id: if-else, title: "Two paths: if and else", minutes: 35 }
+          - { id: elif, title: "Choosing between many options", minutes: 35 }
+          - { id: and-or-not, title: "Combining conditions", minutes: 35 }
+          - { id: nested-decisions, title: "Decisions inside decisions", minutes: 35 }
+          - { id: truthiness-and-pitfalls, title: "Truthiness and common pitfalls", minutes: 35 }
+          - { id: checkpoint-ticket-machine, title: "Checkpoint: ticket machine", minutes: 45 }
       - id: m04
         title: Repetition
         summary: "Repeat work with while and for loops, and learn the patterns that solve most looping problems."

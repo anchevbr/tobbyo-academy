@@ -3,6 +3,21 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.5.0 · 2026-11-30
+
+Module 3, *Making decisions*, rewritten in the same style.
+
+- **Every decision explained step by step**: tables of which lines run for each value, text flowcharts, everyday
+  rules ("at least 120 cm", "free for students or seniors") turned into the right operator, leap years and even/odd
+  worked out in words, numbers and Python. 5,400 → 22,000 words.
+- **Two new lessons**: *Making a choice with if* (blocks and indentation on their own, before `else`) and *Decisions
+  inside decisions* (nesting, which `else` belongs to which `if`, validating input with `.isdigit()`, flattening deep
+  nesting). Module 3 is now 8 lessons, about 4 h 50 min (was 3 h); existing lesson addresses are unchanged.
+- **More practice**: 12 → 33 exercises and 44 quiz questions. Exercises that take input are checked with many inputs,
+  including every edge.
+- `print(..., end=" ")`, the conditional expression and `is None` are now taught before the exam asks about them.
+- The ticket-machine checkpoint gets a decision table, a list of edges to test, a plan, and three warm-up parts.
+
 ## 1.4.0 · 2026-11-30
 
 Module 2, *Values and variables*, rewritten in the style of Module 1.

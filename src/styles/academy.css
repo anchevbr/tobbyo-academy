@@ -140,7 +140,7 @@ html:not(.js) .js-only { display: none !important; }
 .nav-list { list-style: none; display: flex; gap: 0; }
 .nav-trigger, .nav-link { display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 7px; border: 0; border-radius: var(--radius); background: none; font: 500 0.9375rem/1 var(--tb-font-text); color: var(--ink); text-decoration: none; white-space: nowrap; }
 .nav-trigger:hover, .nav-link:hover, .nav-item.is-open > .nav-trigger { background: var(--tb-surface-sunken); }
-.nav-item.is-active > .nav-trigger, .nav-item.is-active > .nav-link { box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
+.nav-item.is-active > .nav-trigger, .nav-item.is-active > .nav-link, .header-cert.is-active > .nav-link { box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
 .nav-caret { width: 12px; height: 12px; transform: rotate(90deg); color: var(--ink-3); transition: transform var(--t-fast) var(--ease); }
 .nav-item.is-open .nav-caret, .nav-trigger[aria-expanded="true"] .nav-caret { transform: rotate(-90deg); }
 .header-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
@@ -629,7 +629,7 @@ html:not(.js) .py-highlight { grid-column: 1; }
 .mobile-list a[aria-current="page"] { color: var(--tb-text-link); }
 .mobile-panel .prefs { margin-top: 24px; }
 @media (max-width: 860px) {
-  .primary-nav, .header-main-link, .header-actions > .lang-switch { display: none; }
+  .primary-nav, .header-main-link, .header-cert, .header-actions > .lang-switch { display: none; }
   .mobile-nav { display: block; }
 }
 .site-footer .footer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -771,8 +771,9 @@ details:not([open]) > summary .ac-chevron { transform: rotate(-45deg); }
 .academy-data { padding: 24px 28px; background: var(--tb-surface); border: 1px solid var(--line); border-radius: var(--ac-radius); }
 .academy-data .actions { margin-top: 16px; }
 .ac-enrol-rail { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.ac-enrol-holder { height: 100%; }
-.ac-enrol { position: sticky; top: calc(var(--header-h) + 24px); width: var(--ac-rail); margin: 28px 0 0 auto; overflow: hidden; pointer-events: auto; background: var(--tb-surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--ac-radius); box-shadow: var(--tb-shadow-lg); }
+/* Padding, not the card's margin: a margin would collapse through the holder and push it, and the card's stopping point, into the footer. */
+.ac-enrol-holder { box-sizing: border-box; height: 100%; padding-block: 28px 40px; }
+.ac-enrol { position: sticky; top: calc(var(--header-h) + 24px); width: var(--ac-rail); margin: 0 0 0 auto; overflow: hidden; pointer-events: auto; background: var(--tb-surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--ac-radius); box-shadow: var(--tb-shadow-lg); }
 .ac-enrol-media { line-height: 0; }
 .ac-enrol-body { padding: 20px 24px 24px; }
 .ac-price { font: 700 2rem/1.1 var(--tb-font-text); letter-spacing: -0.01em; }
@@ -787,7 +788,7 @@ details:not([open]) > summary .ac-chevron { transform: rotate(-45deg); }
   .ac-course { display: flex; flex-direction: column; }
   .ac-band { order: 1; } .ac-enrol-rail { order: 2; position: static; pointer-events: auto; } .ac-course-body { order: 3; }
   .ac-band-main, .ac-course-main { max-width: none; }
-  .ac-enrol-holder { height: auto; }
+  .ac-enrol-holder { height: auto; padding-block: 0; }
   .ac-enrol { position: static; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); width: auto; margin: 24px 0 0; box-shadow: none; }
   .ac-enrol-media { align-self: start; padding: 24px 0 24px 24px; } .ac-enrol-media svg { border-radius: 6px; }
 }

@@ -86,12 +86,12 @@ ${jsonLd(ctx)}`;
 }
 
 /** Courses first, then the certificate check; a menu button below the desktop width. */
+/** The header: "All courses" on the left; "Verify a certificate" on the right, next to the language and tobbyo.com. */
 function navItems(ctx: Ctx): { key: string; label: string }[] {
-  return [
-    { key: '/', label: ctx.t.allCourses },
-    ...ctx.courses.map((c) => ({ key: coursePath(c), label: c.short })),
-    ...(ctx.courses.some(examOpen) ? [{ key: '/certificate', label: ctx.t.verifyCertificate }] : []),
-  ].filter((i) => ctx.link(i.key));
+  return [{ key: '/', label: ctx.t.allCourses }].filter((i) => ctx.link(i.key));
+}
+function certItem(ctx: Ctx): { key: string; label: string } | null {
+  return ctx.courses.some(examOpen) && ctx.link('/certificate') ? { key: '/certificate', label: ctx.t.verifyCertificate } : null;
 }
 
 /** The same page in the other languages of this build: shown only when the build has more than one language. */
@@ -102,8 +102,10 @@ function languages(ctx: Ctx, cls: string): SafeHtml {
 
 function header(ctx: Ctx): SafeHtml {
   const items = navItems(ctx);
+  const cert = certItem(ctx);
   const here = ctx.page.neutral;
-  const active = (key: string) => (key === '/' ? here === '/' : here === key || here.startsWith(`${key}/`));
+  // "All courses" stays marked on the catalogue and on every course page under it.
+  const active = (key: string) => (key === '/' ? here !== '/certificate' && ctx.page.kind !== 'notfound' : here === key || here.startsWith(`${key}/`));
   const home = mainLink('home');
   return html`<header class="site-header" data-header>
   <div class="header-inner container">
@@ -112,12 +114,13 @@ function header(ctx: Ctx): SafeHtml {
       <ul class="nav-list">${items.map((i) => html`<li class="nav-item${active(i.key) ? ' is-active' : ''}">${a(ctx, i.key, i.label, 'nav-link')}</li>`)}</ul>
     </nav>
     <div class="header-actions">
+      ${cert ? html`<span class="header-cert${active(cert.key) ? ' is-active' : ''}">${a(ctx, cert.key, cert.label, 'nav-link')}</span>` : ''}
       ${languages(ctx, 'lang-switch')}
       ${home ? html`<a class="header-main-link" href="${home}">tobbyo.com${icon('arrow-up-right', 16)}</a>` : ''}
       <details class="mobile-nav" data-mobile-nav>
         <summary class="mobile-toggle" aria-label="${ctx.t.shell.menu}">${icon('menu', 24, 'icon i-open')}${icon('close', 24, 'icon i-close')}</summary>
         <div class="mobile-panel">
-          <nav aria-label="${ctx.t.shell.mainNavMobile}"><ul class="mobile-list">${items.map((i) => html`<li>${a(ctx, i.key, i.label)}</li>`)}</ul></nav>
+          <nav aria-label="${ctx.t.shell.mainNavMobile}"><ul class="mobile-list">${[...items, ...(cert ? [cert] : [])].map((i) => html`<li>${a(ctx, i.key, i.label)}</li>`)}</ul></nav>
           ${home ? html`<div class="mobile-actions"><a class="btn btn--secondary" href="${home}">tobbyo.com${icon('arrow-up-right', 18)}</a></div>` : ''}
           ${languages(ctx, 'lang-switch lang-switch--mobile')}
           ${prefs(ctx)}

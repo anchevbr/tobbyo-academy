@@ -3,6 +3,14 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.21.1 · 2026-11-30
+
+- **Header**: the course is no longer a tab; the header has *All courses* on the left (marked on the catalogue and every
+  course page) and *Verify a certificate* on the right, next to tobbyo.com. The mobile menu has the same two links.
+- **Fixed**: on the course page, the card on the right ran over the top of the footer when you scrolled to the end. Its
+  top margin collapsed through its holder and pushed its stopping point 28 px too low; it now stops 40 px above the
+  footer.
+
 ## 1.21.0 · 2026-11-30
 
 The Academy is ready for translation, and the Greek interface is drafted (preview builds only).

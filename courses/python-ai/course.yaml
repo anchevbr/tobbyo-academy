@@ -80,15 +80,16 @@ parts:
           - { id: checkpoint-ticket-machine, title: "Checkpoint: ticket machine", minutes: 45 }
       - id: m04
         title: Repetition
-        summary: "Repeat work with while and for loops, and learn the patterns that solve most looping problems."
+        summary: "Repeat work with while and for loops, keep asking until the input is right, and learn the patterns that solve most looping problems."
         lessons:
-          - { id: while-loops, title: "while loops", minutes: 30 }
-          - { id: for-loops-and-range, title: "for loops and range", minutes: 30 }
-          - { id: looping-over-text, title: "Looping over text", minutes: 25 }
-          - { id: break-and-continue, title: "break, continue and loop else", minutes: 30 }
-          - { id: nested-loops, title: "Loops inside loops", minutes: 30 }
-          - { id: loop-patterns, title: "Counting, summing and searching", minutes: 25 }
-          - { id: checkpoint-guessing-game, title: "Checkpoint: guessing game", minutes: 30 }
+          - { id: while-loops, title: "Repeating with while", minutes: 35 }
+          - { id: input-loops, title: "Loops that keep asking", minutes: 35 }
+          - { id: for-loops-and-range, title: "for loops and range", minutes: 35 }
+          - { id: looping-over-text, title: "Looping over text", minutes: 35 }
+          - { id: break-and-continue, title: "break, continue and loop else", minutes: 35 }
+          - { id: loop-patterns, title: "Counting, summing and searching", minutes: 35 }
+          - { id: nested-loops, title: "Loops inside loops", minutes: 35 }
+          - { id: checkpoint-guessing-game, title: "Checkpoint: guessing game", minutes: 45 }
       - id: m05
         title: Collections
         summary: "Hold many values at once with lists, tuples, dictionaries and sets, and build them with comprehensions."

@@ -1,6 +1,6 @@
 {
   "name": "tobbyo-academy",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "description": "Tobbyo Academy: free, interactive courses where learners write and run real Python in the browser. Served at academy.tobbyo.com.",
   "type": "module",

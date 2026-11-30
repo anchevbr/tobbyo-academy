@@ -3,6 +3,20 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.6.0 · 2026-11-30
+
+Module 4, *Repetition*, rewritten in the same style.
+
+- **Loops followed round by round**: trace tables for every new kind of loop, the three parts of a counting loop,
+  infinite loops and how to spot them. The maths comes with them: the sum 1 to 100 (Gauss's pairs and the
+  formula), prime numbers, averages, dice combinations and a first look at probability, and why binary search
+  needs only 7 guesses. 6,800 → 22,200 words.
+- **New lesson**: *Loops that keep asking* (ask until valid, sentinel values and running totals, limited attempts,
+  "play again?", what an EOFError means). Module 4 is now 8 lessons, about 4 h 50 min (was 3 h 20 min).
+- `.split()`, character tests (`.isalpha()`, `.isupper()`…), `not in` and a first look at lists are now taught,
+  so the exam's questions on them are covered.
+- **More practice**: 13 → 31 exercises and 42 quiz questions; the guessing-game checkpoint gets two warm-ups.
+
 ## 1.5.0 · 2026-11-30
 
 Module 3, *Making decisions*, rewritten in the same style.

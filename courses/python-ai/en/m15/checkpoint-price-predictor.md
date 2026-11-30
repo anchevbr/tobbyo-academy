@@ -2,27 +2,138 @@
 title: "Checkpoint: price predictor"
 status: published
 packages: [numpy]
-description: "Module 15 checkpoint: build an apartment price model from scratch: split the data, scale features, train by gradient descent, beat the baseline on test data, interpret the weights and make a prediction."
+description: "Module 15 checkpoint: build a flat price model from scratch. Split the data, scale the features, train by gradient descent, beat the baseline on test data, read the weights, and make a prediction."
 objectives:
-  - "Run a complete supervised learning workflow without a machine learning library"
-  - "Train with vectorised gradient descent and verify the result"
-  - "Evaluate honestly on a test set and interpret what the model learned"
+  - "Run a complete supervised learning project without a machine learning library"
+  - "Train with vectorised gradient descent, and check the result against least squares"
+  - "Evaluate honestly on a test set, and explain what the model learned"
 ---
-Time to put the whole module together. `apartments.csv` contains 120 apartments with five features and a price in thousands of euros. The data is **synthetic**: it was generated from a known formula plus random noise, so you can check that your model recovers sensible values. Real housing data is messier, but the workflow is exactly the same.
+An estate agent wants a tool that suggests a fair price for a flat, from a few facts about it. You have records of 120 flats with their prices. Time to put the whole module together and build the price predictor from scratch: no machine learning library, just NumPy and what you now understand.
+
+The file `apartments.csv` has one row per flat:
 
 | Column | Meaning |
 |---|---|
-| `size_m2` | floor area in m² |
+| `size_m2` | floor area, in square metres |
 | `rooms` | number of rooms |
-| `age_years` | age of the building |
-| `metro_km` | distance to the nearest metro station |
+| `age_years` | age of the building, in years |
+| `metro_km` | distance to the nearest metro station, in km |
 | `floor` | floor number (0 is the ground floor) |
-| `price_k` | price in thousands of euros (the label) |
+| `price_k` | price, in thousands of euros: the **label** |
+
+The data is **synthetic**: it was made from a hidden rule plus random noise. That means you can check, at the end, whether your model discovered the rule. Real housing data is messier, but the steps are exactly the same.
+
+## Plan before you code
+
+| Step | What to do | Lesson |
+|---|---|---|
+| 1. Load | read the CSV into a feature table `X` (120 × 5) and labels `y` | Tabular data (Module 14) |
+| 2. Split | shuffle with a seed; 25% test, 75% training | Training, testing and evaluation |
+| 3. Scale | standardise with the **training** mean and standard deviation, for both sets | Gradient descent |
+| 4. Train | vectorised gradient descent on the MSE | Gradient descent |
+| 5. Evaluate | MAE of the model **and** of the baseline on the test set, and R² | Training, testing and evaluation |
+| 6. Explain | turn the weights back into "euros per m²", "euros per year" | Linear regression by hand |
+| 7. Predict | the price of a new flat, scaled with the same numbers | Gradient descent |
+
+Two warm-ups first, for steps 1 and 6.
+
+## Warm-up 1: features and labels
+
+```exercise
+title: Load X and y
+prompt: |
+  `pets.csv` has three feature columns and a label, `weight_kg`. Write `load(path, features, label)`, which returns `(X, y)`: `X` is a float array with one row per record and one column per name in `features` (in that order), and `y` is a float array of the label column.
+
+  Print the shape of `X` and the label of the last pet: `(4, 3)` and `31.5`
+files:
+  pets.csv: |
+    age,height_cm,length_cm,weight_kg
+    2,45,70,18.0
+    5,60,95,29.5
+    1,30,50,8.2
+    7,62,98,31.5
+starter: |
+  import csv
+  import numpy as np
+
+  def load(path, features, label):
+      pass
+solution: |
+  import csv
+  import numpy as np
+
+  def load(path, features, label):
+      with open(path, encoding="utf-8", newline="") as f:
+          rows = list(csv.DictReader(f))
+      X = np.array([[float(row[name]) for name in features] for row in rows])
+      y = np.array([float(row[label]) for row in rows])
+      return X, y
+
+  X, y = load("pets.csv", ["age", "height_cm", "length_cm"], "weight_kg")
+  print(X.shape)
+  print(y[-1])
+tests: |
+  import numpy as np
+  X, y = load("pets.csv", ["age", "height_cm", "length_cm"], "weight_kg")
+  check(np.shape(X) == (4, 3) and X.dtype.kind == "f", "X should be a (4, 3) float array.")
+  check(np.allclose(X[1], [5, 60, 95]) and np.allclose(y, [18.0, 29.5, 8.2, 31.5]), "X holds the feature columns in order, y the labels.")
+  X2, y2 = load("pets.csv", ["length_cm"], "age")
+  check(np.shape(X2) == (4, 1) and np.allclose(y2, [2, 5, 1, 7]), "load should work for any chosen columns.")
+  check(output_lines == ["(4, 3)", "31.5"], "Print X.shape and the last label.")
+hints:
+  - "Read the rows with csv.DictReader."
+  - "X: a list comprehension that builds one list of floats per row, then np.array."
+  - "y: [float(row[label]) for row in rows]"
+```
+
+## Warm-up 2: weights in real units
+
+After training on **standardised** features, a weight means "how much the price changes when this feature goes up by **one standard deviation**". That is hard to explain to an estate agent. To turn it into "per one unit" (per m², per year), divide the weight by that feature's standard deviation.
+
+```exercise
+title: Back to real units
+prompt: |
+  A model was trained on standardised features. You are given its weights `w`, its bias `b`, and the training `mean` and `std` of each feature (size in m², age in years). Compute:
+
+  - `per_unit`: the change in price per one unit of each feature, `w / std`;
+  - `price`: the predicted price of a 90 m², 15-year-old flat: scale it with the **same** `mean` and `std`, then `@ w + b`, rounded to 1 decimal.
+
+  Print `per_unit` rounded to 2 decimals and `price`: `[ 2.   -0.75]` and `217.8`
+starter: |
+  import numpy as np
+
+  w = np.array([60.0, -9.0])
+  b = 210.0
+  mean = np.array([88.0, 20.0])
+  std = np.array([30.0, 12.0])
+solution: |
+  import numpy as np
+
+  w = np.array([60.0, -9.0])
+  b = 210.0
+  mean = np.array([88.0, 20.0])
+  std = np.array([30.0, 12.0])
+
+  per_unit = w / std
+  new_flat = (np.array([90.0, 15.0]) - mean) / std
+  price = round(float(new_flat @ w + b), 1)
+  print(per_unit.round(2))
+  print(price)
+tests: |
+  import numpy as np
+  check(defined("per_unit") and np.allclose(per_unit, [2.0, -0.75]), "per_unit should be w / std: [2.0, -0.75].")
+  check(defined("price") and abs(price - 217.75) < 0.06, "price should be about 217.8: ((90 - 88) / 30) × 60 + ((15 - 20) / 12) × -9 + 210.")
+  check(output_lines[0] == "[ 2.   -0.75]", "Print per_unit rounded to 2 decimals.")
+hints:
+  - "per_unit = w / std, number by number."
+  - "Scale the new flat: (np.array([90.0, 15.0]) - mean) / std."
+  - "Then new_flat @ w + b gives the prediction."
+```
 
 ## The model
 
 ````exercise
-title: Apartment price predictor
+title: Flat price predictor
 checkpoint: true
 xp: 60
 prompt: |
@@ -261,23 +372,50 @@ hints:
   - "Scale the new apartment with the same mean and std before predicting; `round(x * 1000, -3)` rounds to the nearest thousand euros."
 ````
 
+## Check your work
+
+Compare what your model learned with the hidden rule the data was made from: +1.8 thousand euros per m², +6 per room, −0.9 per year of age, −14 per km from the metro and +2 per floor. Your `per_unit` values should be close to these, but not identical. Why not? Because of the noise in the prices, and because the model only saw 90 flats. With more flats, the learned values would get closer.
+
+Then look at your test score next to the baseline. A model that is several times better than "always guess the average price" on flats it never saw has genuinely learned something useful. And it can explain itself: every weight has a meaning an estate agent can understand. That is a big advantage of linear models over more complex ones.
+
 ```quiz
-- q: "Why are the features scaled with the training set's mean and standard deviation, even for the test set?"
+- q: "Why are the test features scaled with the training set's mean and standard deviation?"
   options:
     - "It is faster"
     - "Using test statistics would leak information from the test set into the model"
     - "The test set has no mean"
   answer: 1
-  explain: "The test set must play the role of future, unseen data."
+  explain: "The test set must play the part of future, unseen flats."
 - q: "What does `per_unit = w / std` give you?"
   options:
-    - "The weights in standardised units"
-    - "The effect of one original unit of each feature (one m², one year…) on the prediction"
+    - "The weights on the standardised scale"
+    - "The effect of one real unit of each feature (one m², one year...) on the predicted price"
     - "The test error"
   answer: 1
-  explain: "A standardised weight is per standard deviation; dividing by std converts it back to per unit."
+  explain: "A standardised weight is per standard deviation; dividing by std turns it into per unit."
+- q: "Why compare the model's test MAE with the baseline's?"
+  options:
+    - "Because a score only means something next to the simplest sensible prediction"
+    - "Because the baseline is always better"
+    - "To make the report longer"
+  answer: 0
+  explain: "Beating 'always guess the average' clearly is the first sign a model has learned something."
+- q: "The learned weight for size is +1.79 per m², but the hidden rule used +1.8. Why the difference?"
+  options:
+    - "The program has a bug"
+    - "Noise in the prices and a limited number of training flats"
+    - "Gradient descent cannot find exact answers"
+  answer: 1
+  explain: "With noisy data, a model can only estimate the rule; more data brings it closer."
+- q: "How should you check that gradient descent trained correctly?"
+  options:
+    - "Compare its weights with the least squares answer, which is known exactly for a linear model"
+    - "Train for exactly 100 epochs"
+    - "Check that the weights are all positive"
+  answer: 0
+  explain: "For a linear model, both methods should reach the same bottom of the valley."
 ```
 
 ## Module complete
 
-You have built machine learning from first principles: a model, a loss, gradient descent, honest evaluation and regularisation. Every larger model you will meet, including neural networks, adds to this foundation rather than replacing it. Next: predicting **categories** instead of numbers, and your first neural network.
+You have built machine learning from first principles: a model, a loss, gradient descent, honest evaluation, and protection against overfitting. Every bigger model you will meet, including neural networks and the language models behind AI assistants, adds to this foundation instead of replacing it. Next: predicting **categories** instead of numbers, and your first neural network.

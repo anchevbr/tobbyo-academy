@@ -3,6 +3,22 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.17.0 · 2026-11-30
+
+Module 15, *Machine learning foundations*, rewritten in the same style.
+
+- **Everyday pictures**: learning what a dog is from examples, a taxi fare for a straight line, walking down a hill
+  in fog for gradient descent, a narrow canyon for unscaled features, a pupil who memorises the practice answers for
+  testing on unseen data, three friends drawing through dots for underfitting and overfitting.
+- The words of machine learning (features, labels, model, parameters, loss, training, prediction) are set out in one
+  table. The MSE, the least squares formula and R² are worked out by hand on tiny examples. Gradient descent starts
+  from a slope measured by nudging, explains where `mean(2 × error × x)` comes from, and shows learning rates that
+  are too small, right and too big. Evaluation adds three piles (training, validation, test) and leakage from
+  scaling; overfitting shows how more data helps.
+- **More practice**: 10 → 21 exercises and 17 → 35 quiz questions. The price predictor checkpoint adds a step plan
+  and two warm-ups (loading `X` and `y`, and turning standardised weights back into real units). Module 15 is now
+  about 4 h 20 min (was 3 h 30 min); 9,200 → 19,500 words.
+
 ## 1.16.0 · 2026-11-30
 
 Module 14, *Working with data*, rewritten in the same style.

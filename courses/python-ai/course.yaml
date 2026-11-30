@@ -215,14 +215,14 @@ parts:
           - { id: checkpoint-dataset-report, title: "Checkpoint: dataset report", minutes: 60 }
       - id: m15
         title: Machine learning foundations
-        summary: "What learning from data means, linear regression and gradient descent by hand, evaluation and overfitting."
+        summary: "What learning from data means, linear regression and gradient descent by hand, honest evaluation, and overfitting."
         lessons:
-          - { id: what-is-learning, title: "What does it mean for a machine to learn?", minutes: 25 }
-          - { id: linear-regression, title: "Linear regression by hand", minutes: 40 }
-          - { id: gradient-descent, title: "Gradient descent", minutes: 40 }
-          - { id: train-test-evaluation, title: "Training, testing and evaluation", minutes: 35 }
-          - { id: overfitting, title: "Overfitting and generalisation", minutes: 30 }
-          - { id: checkpoint-price-predictor, title: "Checkpoint: price predictor", minutes: 40 }
+          - { id: what-is-learning, title: "What does it mean for a machine to learn?", minutes: 35 }
+          - { id: linear-regression, title: "Linear regression by hand", minutes: 45 }
+          - { id: gradient-descent, title: "Gradient descent", minutes: 45 }
+          - { id: train-test-evaluation, title: "Training, testing and evaluation", minutes: 40 }
+          - { id: overfitting, title: "Overfitting and generalisation", minutes: 40 }
+          - { id: checkpoint-price-predictor, title: "Checkpoint: price predictor", minutes: 55 }
       - id: m16
         title: Classification and neural networks
         summary: "Classify with logistic regression and nearest neighbours, measure what matters, then build and train a neural network from scratch."

@@ -1,10 +1,11 @@
 ---
 title: Welcome to the course
 status: published
-description: How this free Python and AI course works, how to run code in your browser, and how to learn well with the examples, exercises and quizzes.
+description: How this free Python and AI course works, why reading and checking code matters even when AI can write it, how to run code in your browser, and how to learn well.
 objectives:
   - "Know what you will be able to build by the end of the course"
   - "Run, change and reset a piece of Python code in your browser"
+  - "Explain why people who can read and check code are still needed, even when AI writes it"
   - "Know how exercises, hints, XP, streaks and the certificate work"
   - "Have a simple plan for learning a little every day"
 ---
@@ -63,6 +64,32 @@ print("Hello, my name is Python.")
 You cannot break anything by experimenting. Your code runs in a safe, closed box inside your browser. It cannot change the files on your computer, and nothing you type is sent anywhere. So be brave: change the examples, try odd ideas, make mistakes on purpose. Programmers learn by trying things and watching what happens.
 
 > **Tip:** Reading an example teaches you a little. Changing it and running it again teaches you much more.
+
+## Why learn to code when AI can write it?
+
+Today, there are **AI assistants** that can write code. You type "write me a program that adds up my pocket money", and a few seconds later, there it is. So why learn to program at all?
+
+Because of one simple question: **how do you know it works?** How do you know that the program does **exactly** what you wanted, every time, and not something slightly different?
+
+Here is a tiny program. It looks as if it adds two and two. Before you press **Run**, guess what it will show:
+
+```python run
+print("2" + "2")
+```
+
+Most people expect `4`. Python shows `22`. Nothing is broken: Python did exactly what the code said, but the code did not mean what it **looked** like it meant. (You will find out why in Module 2.) Small surprises like this are everywhere, in code written by beginners, by experts, and by AI. A program can look perfectly sensible and still give the wrong answer.
+
+AI assistants are amazing helpers, and you may use them a lot one day. But remember three things about them:
+
+- **They guess what you mean.** They only have your words, and words can mean more than one thing.
+- **They can be wrong while sounding completely sure.** An AI does not feel unsure the way a person does, so a mistake can look just as confident as a correct answer.
+- **They do not carry the responsibility.** If a program charges a customer twice, or gives a pupil the wrong mark, a person has to notice, explain and fix it.
+
+Think of a calculator. It does sums faster than anyone, but we still learn maths at school. Why? So that when you press a key twice by mistake and the calculator says a sandwich costs 450 euros, you **know** something is wrong. Or think of a satnav: it plans the route, but a driver who can read the road notices when it is about to send the car the wrong way down a one-way street.
+
+Code is the same. Whoever wrote it, a person, a team or an AI, someone has to **read** it, **predict** what it will do, **test** it and **fix** it. That skill never gets old. In fact, the more code AI writes, the more the world needs people who can understand it and check it.
+
+This course is about making you one of those people. In every lesson you will predict what code does before you run it. You will learn to read error messages, to test your programs properly (Module 7), and, near the end of the course, how AI language models actually work and how to use them responsibly (Module 17).
 
 ## How each lesson works
 
@@ -157,7 +184,7 @@ At the very end of the course there is a **final exam**: 40 multiple-choice ques
 
 Learning to program is like learning to swim or to play an instrument: you get better by doing it a little, often. A few habits make a big difference:
 
-- **A little every day beats a lot once a week.** Thirty minutes a day is a very good pace. At an hour a day, you finish the course in about two months.
+- **A little every day beats a lot once a week.** Thirty minutes a day is a very good pace. At an hour a day, you finish the course in about three months.
 - **Type the code yourself.** It is tempting to copy and paste. Typing it makes your fingers and your eyes learn the shapes of Python.
 - **Run things often.** Write a line, run it, look at the output. Small steps make mistakes easy to find.
 - **Say what each line does, out loud or in your head.** "This line shows the word Hello." If you cannot say it, read that part of the lesson again.
@@ -184,6 +211,13 @@ Learning to program is like learning to swim or to play an instrument: you get b
     - "No. The code runs in a safe box inside the browser and cannot change your files"
   answer: 1
   explain: "Your code runs in a closed, safe box in the browser. Mistakes only produce error messages, which help you learn."
+- q: "An AI assistant writes a program for you. What should you do before you trust it?"
+  options:
+    - "Nothing: programs written by AI are always correct"
+    - "Read it, run it and test it, to check that it does exactly what you wanted"
+    - "Make it longer, so it looks more professional"
+  answer: 1
+  explain: "AI can write code that looks right but is wrong. Someone who understands code has to check it, and this course teaches you how."
 - q: "You are stuck on an exercise. What is the best thing to try first?"
   options:
     - "Show the solution straight away"
@@ -207,6 +241,7 @@ Learning to program is like learning to swim or to play an instrument: you get b
 - Change the examples and run them again. **Reset** brings the original back. You cannot break anything.
 - Exercises are checked when you press **Check my answer**. Use **Hint** before **Show solution**.
 - A little practice every day, typing the code yourself, is the best way to learn.
+- AI can write code, but someone still has to understand it and check that it does exactly what was meant. Reading, predicting and testing code is a skill that never gets old.
 
 ## New words
 
@@ -216,4 +251,5 @@ Learning to program is like learning to swim or to play an instrument: you get b
 - **Code cell**: a box on the page that holds code you can run.
 - **Output**: what a program shows when it runs.
 - **Error**: a message from Python saying it could not understand or do something.
+- **AI assistant**: a computer program that can answer questions and write text or code from your instructions.
 - **XP**: experience points, which you earn by finishing exercises, quizzes and lessons.

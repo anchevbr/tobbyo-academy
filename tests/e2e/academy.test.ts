@@ -103,15 +103,15 @@ test('exercise: wrong answer, hint, right answer, XP, quiz and lesson completion
   await ex2.locator('[data-input]').fill('print("My name is Sam")\nprint("I like football")');
   await ex2.locator('[data-check]').click();
   await page.waitForFunction(() => document.querySelectorAll('[data-exercise] [data-result]')[1]?.classList.contains('is-pass'));
-  // Five questions: the second one wrong on purpose (no XP for it), the others right the first time (+5 XP each).
-  for (const [q, option] of [[0, 0], [1, 0], [2, 1], [3, 1], [4, 1]] as const) await page.locator('[data-quiz-q]').nth(q).locator(`[data-option="${option}"]`).click();
+  // Six questions: the second one wrong on purpose (no XP for it), the others right the first time (+5 XP each).
+  for (const [q, option] of [[0, 0], [1, 0], [2, 1], [3, 1], [4, 1], [5, 1]] as const) await page.locator('[data-quiz-q]').nth(q).locator(`[data-option="${option}"]`).click();
   assert.match(await page.locator('[data-quiz-q]').nth(1).locator('[data-feedback]').innerText(), /Not quite: the answer is B/);
   assert.equal(await page.locator('[data-complete]').isDisabled(), false);
   await page.locator('[data-complete]').click();
   const xp = await page.locator('[data-xp-total]').innerText();
-  assert.equal(xp, '70 XP', '2 exercises × 20 + 4 quiz answers × 5 + 10 for the lesson');
+  assert.equal(xp, '75 XP', '2 exercises × 20 + 5 quiz answers × 5 + 10 for the lesson');
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('tb-academy:python-ai') ?? '{}'));
-  assert.ok(stored.lessons['m01/welcome']); assert.equal(stored.xp, 70);
+  assert.ok(stored.lessons['m01/welcome']); assert.equal(stored.xp, 75);
   await page.reload({ waitUntil: 'networkidle' });
   assert.equal(await page.locator('[data-complete]').isDisabled(), true, 'stays complete after reload');
   assert.ok(await page.locator('.map-lesson.is-done').count() >= 1);

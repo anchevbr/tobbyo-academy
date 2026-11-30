@@ -5,8 +5,8 @@ id: python-ai
 status: published
 title: "Python and AI: from first line to neural network"
 short: Python & AI
-description: "A free course from Tobbyo Academy, about 58 hours from beginner to advanced. Learn Python, then build machine learning and neural networks from scratch, in your browser."
-summary: "Start with your first line of code and finish by building a neural network by hand. Every example and exercise runs in your browser: no installation, no account, no cost."
+description: "A free course from Tobbyo Academy. AI can write code, but can you tell whether it works? Learn to read, write and test Python, then build machine learning and neural networks from scratch, in your browser."
+summary: "Start with your first line of code and finish by building a neural network by hand. AI can write code today, but someone still has to understand it and check that it does exactly what was meant: this course makes that someone you. Every example and exercise runs in your browser: no installation, no account, no cost."
 level: Beginner to advanced
 thumbnail:
   number: 1
@@ -20,13 +20,15 @@ requirements:
   - "No programming experience. The course starts from your first line of code."
   - "A computer with a current web browser: Chrome, Edge, Firefox or Safari. Nothing to install."
   - "School mathematics. What machine learning needs beyond it, such as gradient descent, is explained when it is used."
-  - "About an hour a day, if you want to finish in about two months."
+  - "About an hour a day, if you want to finish in about three months."
 about:
   - "This course takes you from your first line of Python to a neural network you build and train yourself. Every lesson mixes short explanations with real Python you can edit and run, and exercises that check your answer as soon as you submit it."
   - "It is written for people who want to understand how programs and AI systems work, not only use them. We build things by hand before using libraries, so you know what the libraries do for you."
+  - "AI assistants can now write code in seconds. But how do you know that what they wrote does exactly what you wanted? Code that looks right can still be wrong, and an AI can be wrong while sounding completely sure. Someone has to read the code, predict what it will do, test it and fix it, whoever wrote it. That skill never gets old: the more code AI writes, the more the world needs people who can understand and check it. This course teaches you to be one of them."
 outcomes:
   - "Write clear, tested Python programs of a few hundred lines"
   - "Read and fix errors with confidence"
+  - "Read, test and check code, whether a person or an AI wrote it"
   - "Work with files, data formats and the standard library"
   - "Design programs with functions, classes and modules"
   - "Analyse data with NumPy"

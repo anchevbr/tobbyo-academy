@@ -3,6 +3,19 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.14.1 · 2026-11-30
+
+Why learning to code still matters when AI can write code.
+
+- **Welcome lesson**: a new section, *Why learn to code when AI can write it?* A two-line program that looks as if
+  it adds 2 and 2 but prints `22` shows that code can look right and still be wrong. AI assistants guess what you
+  mean, can be wrong while sounding sure, and do not carry the responsibility; like a calculator or a satnav, they
+  need a person who can tell when the answer is wrong. Reading, predicting, testing and fixing code is a skill that
+  never gets old. One new objective, quiz question, key idea and new word.
+- **Course description, summary and About**: the same message, plus a new outcome: read, test and check code,
+  whether a person or an AI wrote it.
+- The time estimates now say about three months at an hour a day; the FAQ works it out from the syllabus.
+
 ## 1.14.0 · 2026-11-30
 
 Module 12, *Algorithms and complexity*, rewritten in the same style. Part 2 is now complete.

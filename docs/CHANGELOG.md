@@ -3,6 +3,21 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.9.0 · 2026-11-30
+
+Module 7, *Errors, debugging and testing*, rewritten in the same style (Part 2 begins).
+
+- **Errors as clues, not failures**: syntax errors versus runtime errors, a three-step way to read any traceback,
+  and a table of the usual suspects with an everyday picture for each. Safety nets (`try`/`except`, `else`,
+  `finally`), refusing bad input with `raise` and good error messages, failing early, and a first custom
+  exception. 7,600 → 15,700 words.
+- **Debugging as a method**: reproduce, shrink to the smallest failing input, print debugging, hypotheses,
+  rubber-duck debugging, cutting the search in half, checking assumptions.
+- **Testing in depth**: choosing test cases (normal, edges, unusual), test functions, a small test runner, table
+  tests, testing that errors are raised, decimals, test-driven development and a test for every bug.
+- **More practice**: 11 → 22 exercises and 29 quiz questions, including tests that must catch broken versions of
+  a function, and a warm-up before the bug hunt. No Greek names left in the module.
+
 ## 1.8.0 · 2026-11-30
 
 Module 6, *Functions*, rewritten in the same style. **Part 1 is now complete in the new style** (Modules 1 to 6,

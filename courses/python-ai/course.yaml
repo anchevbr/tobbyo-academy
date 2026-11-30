@@ -124,14 +124,14 @@ parts:
     modules:
       - id: m07
         title: Errors, debugging and testing
-        summary: "Read tracebacks, handle and raise exceptions, debug systematically and test your code."
+        summary: "Read error messages calmly, handle and raise exceptions, find bugs step by step, and test your code so it stays right."
         lessons:
-          - { id: reading-tracebacks, title: "Reading tracebacks", minutes: 25 }
+          - { id: reading-tracebacks, title: "Reading error messages", minutes: 35 }
           - { id: exceptions, title: "Handling exceptions", minutes: 35 }
-          - { id: raising-errors, title: "Raising your own errors", minutes: 25 }
-          - { id: debugging-strategies, title: "Debugging strategies", minutes: 30 }
+          - { id: raising-errors, title: "Raising your own errors", minutes: 35 }
+          - { id: debugging-strategies, title: "Debugging strategies", minutes: 35 }
           - { id: testing-with-assert, title: "Testing your code", minutes: 35 }
-          - { id: checkpoint-bug-hunt, title: "Checkpoint: bug hunt", minutes: 35 }
+          - { id: checkpoint-bug-hunt, title: "Checkpoint: bug hunt", minutes: 45 }
       - id: m08
         title: Files and data formats
         summary: "Read and write files, and work with CSV and JSON, the formats most real data arrives in."

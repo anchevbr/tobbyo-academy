@@ -1,111 +1,216 @@
 ---
 title: Handling exceptions
 status: published
-description: Catch exceptions with try and except, handle different errors differently, use else and finally, and keep asking until the user's input is valid.
+description: Catch errors with try and except so a program can recover instead of crashing, use else and finally, keep asking until input is valid, and catch only the errors you expect.
 objectives:
-  - "Catch specific exceptions with try and except"
-  - "Use else and finally correctly"
-  - "Validate input by trying it, instead of checking everything in advance"
+  - "Catch an exception with try and except, and keep the program running"
+  - "Catch a specific error type, and get its message with as"
+  - "Use else and finally, and know when each one runs"
+  - "Keep asking until the input is valid, and skip bad values in a loop"
+  - "Explain why catching every error with a bare except is dangerous"
 ---
-Some errors are bugs: they mean the code is wrong, and the fix is to change the code. Others are part of normal life: a user types "twelve" where you asked for a number, a file is missing, a network is down. Your program cannot prevent those, but it can **handle** them instead of crashing.
+A trapeze artist in a circus does dangerous jumps high in the air. Below, there is a **safety net**. Most of the time, the net is not needed. But if something goes wrong, the net catches the artist, and the show goes on, instead of ending badly.
+
+So far, when an error happened in your programs, the program stopped. Python **raised an exception**, and nothing caught it. That is fine while you are writing code, because the traceback helps you find bugs. But in a finished program, some errors are **expected**: a user types `ten` instead of `10`, a file is missing, a price is not on the menu. A good program does not crash in these cases. It catches the problem, and does something sensible: asks again, uses a default, or explains what went wrong.
+
+Python's safety net is called **try** and **except**.
 
 ## try and except
 
+Put the risky code in a `try` block, and what to do if it fails in an `except` block:
+
 ```python run input
-text = input("How many tickets? ")
+text = input("How old are you? ")
+
 try:
-    tickets = int(text)
-    print(f"Booking {tickets} tickets.")
+    age = int(text)
+    print(f"Next year you will be {age + 1}.")
 except ValueError:
-    print(f"Sorry, {text!r} is not a whole number.")
-print("Thank you for using Tobbyo Rail.")
+    print("That is not a whole number.")
+
+print("Thank you!")
 --- input ---
-twelve
+ten
 ```
 
-Python runs the `try` block. If a `ValueError` happens anywhere in it, Python jumps straight to the matching `except` block, and then carries on after the whole statement. If nothing goes wrong, the `except` block is skipped. Change the input to `3` and run it again.
+Step by step, with the answer `ten`:
 
-`{text!r}` shows the value with quotes, which makes empty or space-only input visible.
+1. Python starts the `try` block. `int("ten")` raises a `ValueError`.
+2. The rest of the `try` block is **skipped**: the "next year" line never runs.
+3. Python looks for an `except` that matches the error. `except ValueError:` matches, so its block runs: `That is not a whole number.`
+4. The error has been **handled**, so the program carries on normally after the whole `try` statement: `Thank you!`
 
-## Catch what you expect, and only that
+Change the answer to `12`. Now the `try` block runs completely, there is no error, and the `except` block is skipped.
 
-Always name the exception you expect. A bare `except:` (or `except Exception:`) also catches the bugs you did not expect, such as a misspelt variable, and hides them:
+Remember the difference from Module 3, where you checked the input with `.isdigit()` **before** converting it. That is "look before you leap". With `try`, you just **try** the conversion and handle the failure if it happens. Python programmers often prefer this style, because it covers every kind of bad input, including ones you did not think of, like `-5` or `3.5` (`int("-5")` works fine, which `.isdigit()` would have rejected).
 
-```python run
-def parse_age(text):
-    try:
-        return int(txt)        # oops: a typo, so this is a NameError
-    except:                    # catches everything, including the typo
-        return None
+## Catch the error you expect
 
-print(parse_age("36"))         # None: the bug is invisible
+`except ValueError:` only catches a `ValueError`. Any other error is not caught, and still stops the program. That is exactly what you want:
+
+```python run error
+try:
+    number = int("42")
+    print(numbr * 2)
+except ValueError:
+    print("Not a number.")
 ```
 
-With `except ValueError:` the `NameError` would have crashed loudly at once, which is exactly what you want from a bug.
+The typo `numbr` raises a `NameError`, which is not caught, so you see it and can fix it. If the `except` caught **every** error, the typo would be hidden behind the message "Not a number.", and you would search for the wrong problem.
 
-## Several kinds of error
+So, always name the error type you expect. Python lets you write `except:` alone, with no type, which catches **everything**. This is called a **bare except**, and it is almost always a bad idea: it hides bugs, typos and even the user pressing Ctrl + C to stop the program.
 
-One `try` can have several `except` blocks, and `as` gives you the exception object itself:
+### Several kinds of error
+
+A `try` can have several `except` blocks, one for each kind of error you expect. Python uses the first one that matches:
 
 ```python run
-def safe_ratio(a, b):
+def share(total, people):
+    """Return each person's share, or a message if that is impossible."""
     try:
-        return a / b
+        return f"Each pays €{float(total) / int(people):.2f}"
+    except ValueError:
+        return "Please type numbers."
     except ZeroDivisionError:
-        return None
-    except TypeError as err:
-        print(f"Cannot divide {a!r} by {b!r}: {err}")
-        return None
+        return "Nobody to share with!"
 
-print(safe_ratio(6, 3))
-print(safe_ratio(6, 0))
-print(safe_ratio("6", 3))
+print(share("30", "4"))
+print(share("thirty", "4"))
+print(share("30", "0"))
+```
+
+If two errors should be handled the same way, put them in brackets: `except (ValueError, ZeroDivisionError):`.
+
+### The error's message
+
+Write `as` and a name after the error type, and you get the exception itself. Printing it shows its message:
+
+```python run
+try:
+    int("ten")
+except ValueError as e:
+    print(f"Problem: {e}")
 ```
 
 ## else and finally
 
-- `else` runs only if the `try` block finished **without** an exception. Put code there that should run only on success, so that the `try` block stays as small as possible.
-- `finally` runs **always**, error or not, even if the block returns. It is for clean-up, such as closing something you opened.
+A `try` statement can have two more parts:
+
+- **`else`** runs only if the `try` block finished **without** an error. It is a good place for code that should run only after success.
+- **`finally`** runs **always**: after success, after a handled error, and even when the error is not caught. It is for clean-up work that must happen no matter what, like closing a file or saying goodbye.
 
 ```python run
-def read_number(text):
+def divide(a, b):
     try:
-        value = float(text)
-    except ValueError:
-        print(f"  {text!r}: not a number")
+        result = a / b
+    except ZeroDivisionError:
+        print("Cannot divide by zero.")
     else:
-        print(f"  {text!r}: read {value}")
+        print(f"Result: {result}")
     finally:
-        print(f"  finished with {text!r}")
+        print("Division finished.")
 
-read_number("3.5")
-read_number("abc")
+divide(10, 2)
+divide(10, 0)
 ```
 
-## Asking until the answer is valid
+Follow both calls:
 
-In Module 2 you converted input with `int()` and hoped for the best. Now you can insist:
+| Part | `divide(10, 2)` | `divide(10, 0)` |
+|---|---|---|
+| `try` | works: result is 5.0 | `10 / 0` raises ZeroDivisionError |
+| `except ZeroDivisionError` | skipped | runs: Cannot divide by zero. |
+| `else` | runs: Result: 5.0 | skipped |
+| `finally` | runs | runs |
+
+Here is a short one to test yourself. What does it print?
+
+```python run
+try:
+    x = 1 / 0
+except ZeroDivisionError:
+    x = 0
+finally:
+    print("done", end=" ")
+print(x)
+```
+
+The division fails, the `except` sets `x` to 0, `finally` prints `done` with a space, and then the last line prints 0: `done 0`.
+
+## Keep asking until the input is valid
+
+In Module 4, you wrote loops that keep asking. With `try`, they can handle **any** bad input:
 
 ```python run input
 while True:
-    text = input("Age: ")
     try:
-        age = int(text)
+        seats = int(input("How many seats? "))
+        break
     except ValueError:
-        print("Please type your age as a whole number, such as 36.")
-        continue
-    if age < 0 or age > 130:
-        print("That does not look like a real age.")
-        continue
-    break
-print(f"Thank you. Age recorded: {age}")
+        print("Please type a whole number.")
+
+print(f"Booking {seats} seats.")
 --- input ---
-thirty
--4
-36
+two
+2.5
+2
 ```
 
-This style is called **EAFP**, "easier to ask forgiveness than permission": try the operation and handle the failure, rather than checking every possible problem in advance. It is common in Python because it is usually simpler and more reliable.
+`while True` keeps going. If `int()` works, `break` leaves the loop. If it fails, the `except` explains, and the loop asks again. You can add more checks after the conversion, such as a range:
+
+```python run input
+while True:
+    try:
+        rating = int(input("Rating (1-5): "))
+    except ValueError:
+        print("Not a number.")
+        continue
+    if 1 <= rating <= 5:
+        break
+    print("Please choose from 1 to 5.")
+
+print(f"You rated us {rating}/5.")
+--- input ---
+great
+9
+4
+```
+
+`continue` jumps back to the top of the loop after the "Not a number" message, so the range check only runs on real numbers.
+
+## Skipping bad values
+
+When data comes from outside, like a file or a sensor, some values may be broken. Often the right thing is to skip them, and carry on with the rest:
+
+```python run
+values = ["4", "x", "6", "", "10"]
+total = 0
+skipped = 0
+
+for v in values:
+    try:
+        total += int(v)
+    except ValueError:
+        skipped += 1
+
+print(f"Total: {total}, skipped: {skipped}")
+```
+
+`"x"` and `""` cannot be converted, so they are counted as skipped, and the loop goes on: 4 + 6 + 10 = 20. (If you do not even want to count them, the `except` block can contain just `pass`.)
+
+## Common mistakes
+
+**A bare `except:`.** It catches everything, including bugs and typos. Always name the error you expect.
+
+**Too much code in the `try` block.** Put only the risky line or lines inside. Otherwise, you may catch an error from a line you did not mean to protect.
+
+**Hiding the problem.** An `except` block that does nothing (`pass`) when something important failed can make a program silently give wrong answers. Only ignore errors when skipping really is the right thing to do.
+
+**Using a variable that the `try` did not set.** If `age = int(text)` fails, `age` is never created. Make sure the code after the `try` does not use it, or give it a value in the `except`.
+
+**Catching errors instead of fixing bugs.** `try` is for **expected** problems, like bad input. If your own code has a mistake, fix the code.
+
+## Your turn
 
 ```exercise
 title: A safe converter
@@ -121,6 +226,7 @@ starter: |
       return float(text)
 solution: |
   def to_number(text, default=0.0):
+      """Return text as a float, or default if it is not a number."""
       try:
           return float(text)
       except ValueError:
@@ -133,7 +239,7 @@ tests: |
   check("except ValueError" in source, "Catch ValueError specifically.")
   check("except:" not in source and "except Exception" not in source, "Do not catch every exception: name ValueError.")
 hints:
-  - "Put the conversion in a try block and return the default in `except ValueError:`."
+  - "Put the conversion in a try block, and return the default in except ValueError:."
   - "float() already ignores spaces around the number."
 ```
 
@@ -164,37 +270,128 @@ tests: |
   again = [l.rstrip() for l in run_again(["1.5", "1"]).strip().splitlines() if not l.startswith("Seat (")]
   check(again == ["Not a number.", "Seat 1 booked."], "1.5 is not a whole number; 1 is valid.")
 hints:
-  - "Use `while True:` with `try: seat = int(input(...))` and `except ValueError:`."
-  - "After a successful conversion, check the range; `break` only when it is valid."
+  - "Use while True: with try: seat = int(input(...)) and except ValueError:."
+  - "After a successful conversion, check the range, and break only when it is valid."
+```
+
+```exercise
+title: Total of the good values
+prompt: |
+  Write `safe_total(values)`, which returns the total of the values in a list of strings that can be converted to whole numbers, and skips the others. Also return how many were skipped, as a second value.
+
+  - `safe_total(["4", "x", "6"])` → `(10, 1)`
+  - `safe_total([])` → `(0, 0)`
+starter: |
+  def safe_total(values):
+      pass
+solution: |
+  def safe_total(values):
+      """Return the total of the whole numbers in values, and how many were skipped."""
+      total = 0
+      skipped = 0
+      for v in values:
+          try:
+              total += int(v)
+          except ValueError:
+              skipped += 1
+      return total, skipped
+tests: |
+  check(safe_total(["4", "x", "6"]) == (10, 1), "safe_total(['4', 'x', '6']) should return (10, 1).")
+  check(safe_total([]) == (0, 0), "safe_total([]) should return (0, 0).")
+  check(safe_total(["1", "2", "3"]) == (6, 0), "With no bad values, nothing is skipped.")
+  check(safe_total(["", "abc", "2.5", " 7 "]) == (7, 3), "'', 'abc' and '2.5' are not whole numbers; ' 7 ' is 7.")
+  check("except ValueError" in source, "Catch ValueError specifically.")
+hints:
+  - "Loop over the values, with try: total += int(v) inside."
+  - "except ValueError: skipped += 1"
+  - "return total, skipped"
+```
+
+```exercise
+title: Share the bill safely
+prompt: |
+  Write `share(total, people)`. Both arguments are strings, as typed by a user. It returns:
+
+  - `"Each pays €7.50"` (with two decimals) when both are valid;
+  - `"Please type numbers."` when either cannot be converted (the total with `float`, the people with `int`);
+  - `"Nobody to share with!"` when people is `"0"`.
+
+  Use one `try` with two `except` blocks.
+starter: |
+  def share(total, people):
+      return f"Each pays €{float(total) / int(people):.2f}"
+solution: |
+  def share(total, people):
+      """Return each person's share of the bill, or a message if that is impossible."""
+      try:
+          return f"Each pays €{float(total) / int(people):.2f}"
+      except ValueError:
+          return "Please type numbers."
+      except ZeroDivisionError:
+          return "Nobody to share with!"
+tests: |
+  for args, want in [(("30", "4"), "Each pays €7.50"), (("thirty", "4"), "Please type numbers."), (("30", "four"), "Please type numbers."), (("30", "0"), "Nobody to share with!"), (("10", "3"), "Each pays €3.33")]:
+      check(share(*args) == want, "share{} should return {!r}, but it returned {!r}.".format(args, want, share(*args)))
+  check("except ValueError" in source and "except ZeroDivisionError" in source, "Use one except for ValueError and one for ZeroDivisionError.")
+hints:
+  - "Keep the starter's line inside a try block."
+  - "Add except ValueError: and except ZeroDivisionError:, each returning its message."
 ```
 
 ```quiz
+- q: "What does this print? `try: x = 1 / 0` / `except ZeroDivisionError: x = 0` / `finally: print(\"done\", end=\" \")`, then `print(x)`"
+  options:
+    - "`done 0`"
+    - "`0`"
+    - "`done`"
+    - "An error"
+  answer: 0
+  explain: "The except sets x to 0, finally prints done and a space, then the last line prints 0."
+- q: "What does this print? `values = [\"4\", \"x\", \"6\"]`, `total = 0`, then for each v: `try: total += int(v)` / `except ValueError: pass`, then `print(total)`"
+  options:
+    - "`10`"
+    - "`46`"
+    - "`0`"
+    - "A ValueError"
+  answer: 0
+  explain: "\"x\" raises a ValueError, which is caught and skipped; 4 + 6 = 10."
 - q: "When does the `else` block of a try statement run?"
   options:
     - "When an exception was caught"
     - "When the try block finished without an exception"
     - "Always"
   answer: 1
-  explain: "else is for code that should run only after the try block succeeded; finally is the one that always runs."
-- q: "Why is a bare `except:` usually a bad idea?"
+  explain: "else runs only after the try block succeeded; finally is the one that always runs."
+- q: "Why is a bare `except:` (catching every exception) usually a bad idea?"
   options:
-    - "It is slower"
-    - "It also catches bugs you did not expect, such as typos, and hides them"
-    - "It is not valid Python"
+    - "It makes the program slower"
+    - "It hides every error, including bugs and typos you need to see"
+    - "It only catches syntax errors"
+    - "Python does not allow it"
   answer: 1
-  explain: "Catch the specific exceptions you expect, so real bugs still fail loudly."
-- q: "What does EAFP mean in Python style?"
+  explain: "Catch the specific errors you expect, so that real bugs still stop the program and show up."
+- q: "In `try: a(); b(); c()`, `b()` raises a caught error. Does `c()` run?"
   options:
-    - "Check everything before acting"
-    - "Try the operation, and handle the exception if it fails"
-    - "Never use exceptions"
+    - "Yes"
+    - "No, the rest of the try block is skipped"
   answer: 1
-  explain: "\"Easier to ask forgiveness than permission\": attempt, then handle the failure."
+  explain: "As soon as an error happens, Python jumps to the matching except."
 ```
 
 ## Key ideas
 
-- `try` / `except SomeError:` handles an expected failure instead of crashing.
-- Name the exceptions you expect; never silence everything.
-- `else` runs on success, `finally` runs always.
-- Converting inside `try` is the clean way to validate input.
+- **`try`**/**`except`** catches an exception, so the program can recover instead of stopping.
+- When an error happens in the `try` block, the rest of it is skipped and the matching `except` runs; then the program carries on.
+- Name the error you expect: `except ValueError:`. Use `as e` to get its message. Never use a bare `except:`.
+- **`else`** runs only if there was no error; **`finally`** runs always.
+- `while True` with `try` keeps asking until the input is valid. In a loop, `try` can skip bad values.
+- Use `try` for expected problems, like bad input. Fix bugs in your own code instead of hiding them.
+
+## New words
+
+- **Exception**: an error that happens while a program runs, and that can be caught.
+- **Raise**: to signal an exception. Python raises one when something goes wrong.
+- **Catch (handle)**: to deal with an exception in an `except` block, so the program does not stop.
+- **try / except**: the statement that runs risky code and catches the errors you name.
+- **finally**: a block that always runs at the end of a `try` statement.
+- **Bare except**: an `except:` with no error type, which catches every error, and hides bugs too.

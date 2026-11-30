@@ -3,6 +3,23 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.18.0 · 2026-11-30
+
+Module 16, *Classification and neural networks*, rewritten in the same style.
+
+- **New order**: k-nearest neighbours now comes first, as the most natural classifier, then logistic regression,
+  metrics, neurons and layers, backpropagation and the digit recogniser.
+- **Everyday pictures**: classifying a fruit in the dark, a weather forecast's "70% chance of rain", a smoke alarm's
+  false alarms and misses, deciding whether to go to the beach as a neuron, logic gates and a staircase light for XOR,
+  a row of gears for the chain rule, and passing the blame backwards after a lost football match.
+- Pythagoras for distances, the broadcast distance table explained shape by shape, the log loss as surprise, the
+  four boxes of the confusion matrix, the threshold see-saw, multi-class confusion matrices, AND/OR gates as neurons,
+  XOR built by hand from OR and AND, counting parameters, the chain rule checked by nudging, and every line of the
+  backward pass explained as "what went in, times the blame that came out".
+- **More practice**: 10 → 24 exercises and 17 → 34 quiz questions. The digit recogniser checkpoint explains the data,
+  the baseline and a step plan, and adds two warm-ups (He initialisation and the most common mistake). Module 16 is
+  now about 4 h 35 min (was 3 h 45 min); 9,200 → 20,100 words.
+
 ## 1.17.0 · 2026-11-30
 
 Module 15, *Machine learning foundations*, rewritten in the same style.

@@ -225,14 +225,14 @@ parts:
           - { id: checkpoint-price-predictor, title: "Checkpoint: price predictor", minutes: 55 }
       - id: m16
         title: Classification and neural networks
-        summary: "Classify with logistic regression and nearest neighbours, measure what matters, then build and train a neural network from scratch."
+        summary: "Classify with nearest neighbours and logistic regression, measure what matters, then build and train a neural network from scratch."
         lessons:
-          - { id: classification, title: "Classification and logistic regression", minutes: 40 }
-          - { id: metrics, title: "Accuracy, precision and recall", minutes: 30 }
-          - { id: k-nearest-neighbours, title: "k-nearest neighbours", minutes: 30 }
-          - { id: neurons-and-layers, title: "Neurons and layers", minutes: 35 }
-          - { id: backpropagation, title: "Training a network: backpropagation", minutes: 45 }
-          - { id: checkpoint-digit-recogniser, title: "Checkpoint: digit recogniser", minutes: 45 }
+          - { id: k-nearest-neighbours, title: "k-nearest neighbours", minutes: 40 }
+          - { id: classification, title: "Classification and logistic regression", minutes: 45 }
+          - { id: metrics, title: "Accuracy, precision and recall", minutes: 40 }
+          - { id: neurons-and-layers, title: "Neurons and layers", minutes: 45 }
+          - { id: backpropagation, title: "Training a network: backpropagation", minutes: 50 }
+          - { id: checkpoint-digit-recogniser, title: "Checkpoint: digit recogniser", minutes: 55 }
       - id: m17
         title: Language and modern AI
         summary: "Turn text into numbers, build sentiment models and embeddings, and understand how language models and attention work, and how to use AI responsibly."

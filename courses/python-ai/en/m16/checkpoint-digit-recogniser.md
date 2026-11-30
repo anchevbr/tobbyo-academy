@@ -2,15 +2,17 @@
 title: "Checkpoint: digit recogniser"
 status: published
 packages: [numpy]
-description: "Module 16 checkpoint: build, train and evaluate a neural network that reads digits from noisy pixel images, written from scratch in NumPy, and compare it with a simple baseline."
+description: "Module 16 checkpoint: build, train and test a neural network that reads digits from noisy pixel pictures, written from scratch in NumPy, and compare it with a simple baseline."
 objectives:
-  - "Prepare image data and one-hot labels for a classifier"
-  - "Train a two-layer neural network from scratch and evaluate it on unseen images"
-  - "Compare with a baseline and look at the mistakes the model makes"
+  - "Prepare picture data and one-hot labels for a classifier"
+  - "Train a two-layer neural network from scratch, and test it on pictures it has never seen"
+  - "Compare it with a baseline, and look at the mistakes it makes"
 ---
-Reading handwritten digits was one of the first big successes of neural networks, and it is still the classic first network to build. You will do it from scratch.
+Every day, machines read millions of handwritten numbers: postcodes on envelopes, amounts on cheques, answers on exam forms. Teaching a computer to read handwritten digits was one of the first great successes of neural networks, and it is still the classic first network that every AI engineer builds. Now it is your turn, from scratch.
 
-The images come from `digits.py` (open it below): each digit is drawn from a 5 × 7 pixel font, then about 10% of pixels are flipped at random and many images are shifted one pixel sideways. The data is synthetic, so you can generate as many examples as you like, and every image is different. Here is what they look like:
+## The pictures
+
+The pictures come from a small helper file, `digits.py` (you can open it in the exercise below). Each digit starts as a tiny 5 × 7 pixel drawing, like the pixel art in Module 13. Then, to make it look more like real handwriting, about 10% of the pixels are flipped at random, and many pictures are shifted one pixel to the left or right. Because the pictures are made by a program, you can make as many as you like, and every one is different. Here is a clean 3 next to a noisy one:
 
 ```python run
 import numpy as np
@@ -19,13 +21,119 @@ FONT_3 = ["11110", "00001", "00001", "01110", "00001", "00001", "11110"]
 rng = np.random.default_rng(7)
 image = np.array([[int(c) for c in row] for row in FONT_3], dtype=float)
 noisy = np.where(rng.random(image.shape) < 0.1, 1 - image, image)
-for a, b in zip(image, noisy):
-    print("".join("█" if v else "·" for v in a), "   ", "".join("█" if v else "·" for v in b))
+for clean_row, noisy_row in zip(image, noisy):
+    print("".join("#" if v else "." for v in clean_row), "   ", "".join("#" if v else "." for v in noisy_row))
 ```
 
-A simple baseline compares each image with the 10 clean font templates and picks the closest. Because of the noise and the shifts, it gets only about 60% right. Your network should do much better.
+Each picture is **flattened** into 35 numbers (Module 13), so a set of `n` pictures is an array of shape `(n, 35)`, and the labels are the digits 0 to 9.
+
+## The baseline
+
+Before building the network, build something simple to beat. The **template baseline** compares each picture with the 10 clean digit drawings and picks the nearest one, using the distance from the k-nearest neighbours lesson. It sounds sensible, but the noise and the shifts fool it badly: it gets only about 60% right. A shifted 1 looks more like a 7 than like a centred 1!
+
+Your network has to do much better, on pictures it has **never seen**.
+
+## Plan before you code
+
+| Step | What to do | Lesson |
+|---|---|---|
+| 1. Data | 2,000 training pictures and 500 validation pictures from `make_digits` | Training, testing and evaluation (Module 15) |
+| 2. Labels | one-hot rows with `np.eye(10)[y]` | Backpropagation |
+| 3. Start | weights with He initialisation, biases at zero: 35 inputs, 32 hidden ReLU neurons, 10 outputs | Neurons and layers, Backpropagation |
+| 4. Train | forward pass, backward pass, gradient descent step, 300 times | Backpropagation |
+| 5. Test | accuracy on the validation pictures, next to the template baseline | Accuracy, precision and recall |
+| 6. Look at the mistakes | which digit is most often mistaken for which | Accuracy, precision and recall |
+
+Two warm-ups first, for steps 3 and 6.
+
+## Warm-up 1: starting weights
+
+```exercise
+title: He initialisation
+prompt: |
+  Write `init(layer_sizes, seed)`. `layer_sizes` lists the inputs and then the neurons of each layer, such as `[35, 32, 10]`. Using `rng = np.random.default_rng(seed)`, it returns a list `[W1, b1, W2, b2, ...]`: for each layer, a weight matrix of shape (inputs, neurons) drawn with `rng.normal(0, np.sqrt(2 / inputs), (inputs, neurons))`, then a bias of zeros with one value per neuron.
+
+  Print the shapes of `init([35, 32, 10], 0)`: `[(35, 32), (32,), (32, 10), (10,)]`
+starter: |
+  import numpy as np
+
+  def init(layer_sizes, seed):
+      return []
+solution: |
+  import numpy as np
+
+  def init(layer_sizes, seed):
+      rng = np.random.default_rng(seed)
+      params = []
+      for inputs, neurons in zip(layer_sizes, layer_sizes[1:]):
+          params.append(rng.normal(0, np.sqrt(2 / inputs), (inputs, neurons)))
+          params.append(np.zeros(neurons))
+      return params
+
+  print([p.shape for p in init([35, 32, 10], 0)])
+tests: |
+  import numpy as np
+  p = init([35, 32, 10], 0)
+  check([q.shape for q in p] == [(35, 32), (32,), (32, 10), (10,)], "init([35, 32, 10], 0) should give shapes (35, 32), (32,), (32, 10) and (10,).")
+  check(not p[1].any() and not p[3].any(), "The biases should start at zero.")
+  big = init([400, 300], 1)[0]
+  check(abs(big.std() - np.sqrt(2 / 400)) < 0.005, "The weights should have a standard deviation of about sqrt(2 / inputs).")
+  check(len(init([4, 3, 3, 2], 2)) == 6, "Three layers give six arrays.")
+  check(np.allclose(init([5, 2], 9)[0], init([5, 2], 9)[0]), "The same seed should give the same weights.")
+hints:
+  - "zip(layer_sizes, layer_sizes[1:]) gives each layer's (inputs, neurons)."
+  - "Append rng.normal(0, np.sqrt(2 / inputs), (inputs, neurons)), then np.zeros(neurons)."
+```
+
+## Warm-up 2: the most common mistake
+
+````exercise
+title: The most common mistake
+prompt: |
+  Write `most_common_mistake(y_true, y_pred)`, which returns `(true_digit, predicted_digit, count)` for the mix-up that happens most often among the **wrong** predictions. Use this trick: write each wrong pair as one number, `true × 10 + predicted` (so true 4 predicted as 9 becomes 49), count them with `np.bincount(..., minlength=100)`, and split the winner back into its two digits with `// 10` and `% 10`. If several mix-ups tie, the smallest code wins (that is what `argmax` does).
+
+  For the starter's predictions, print the result:
+
+  ```text
+  (4, 9, 3)
+  ```
+starter: |
+  import numpy as np
+
+  y_true = np.array([4, 4, 1, 7, 4, 3, 8, 7, 4, 1])
+  y_pred = np.array([9, 9, 1, 1, 9, 3, 3, 7, 4, 7])
+
+  def most_common_mistake(y_true, y_pred):
+      return (0, 0, 0)
+solution: |
+  import numpy as np
+
+  y_true = np.array([4, 4, 1, 7, 4, 3, 8, 7, 4, 1])
+  y_pred = np.array([9, 9, 1, 1, 9, 3, 3, 7, 4, 7])
+
+  def most_common_mistake(y_true, y_pred):
+      wrong = y_true != y_pred
+      codes = y_true[wrong] * 10 + y_pred[wrong]
+      counts = np.bincount(codes, minlength=100)
+      top = int(counts.argmax())
+      return (top // 10, top % 10, int(counts[top]))
+
+  print(most_common_mistake(y_true, y_pred))
+tests: |
+  import numpy as np
+  check(most_common_mistake(y_true, y_pred) == (4, 9, 3), "The most common mistake is 4 read as 9, 3 times.")
+  check(most_common_mistake(np.array([2, 2, 5]), np.array([7, 7, 5])) == (2, 7, 2), "For [2, 2, 5] predicted as [7, 7, 5], the answer is (2, 7, 2).")
+  check(most_common_mistake(np.array([0, 3]), np.array([8, 5])) == (0, 8, 1), "On a tie, the smallest code (08) wins.")
+  check(output.strip() == "(4, 9, 3)", "Print the most common mistake.")
+hints:
+  - "wrong = y_true != y_pred keeps only the mistakes."
+  - "codes = y_true[wrong] * 10 + y_pred[wrong]; counts = np.bincount(codes, minlength=100)."
+  - "top = counts.argmax(); the digits are top // 10 and top % 10."
+````
 
 ## The recogniser
+
+Now build the whole thing. Train first, then look at the numbers, then look at the mistakes.
 
 ````exercise
 title: Read the digits
@@ -88,9 +196,9 @@ files:
 
 
     def show(image):
-        """Return a picture of one image as text, using █ for ink."""
+        """Return a picture of one image as text, using # for ink."""
         rows = np.asarray(image).reshape(7, 5)
-        return "\n".join("".join("█" if v > 0.5 else "·" for v in row) for row in rows)
+        return "\n".join("".join("#" if v > 0.5 else "." for v in row) for row in rows)
 starter: |
   import numpy as np
   from digits import make_digits, TEMPLATES
@@ -165,23 +273,50 @@ hints:
   - "To find the most common mistake, encode each wrong (true, predicted) pair as `true * 10 + predicted` and use np.bincount."
 ````
 
+## Check your work
+
+Your network should read about 93% of new digits correctly, against about 59% for the template baseline. Look at the most common mistake it makes. Is it a confusion you might make yourself, with messy handwriting? Digits that share many pixels, such as 0 and 9, or 1 and 7, are the ones a network confuses most.
+
+Then think about what the network actually did. Nobody told it what a 3 looks like, where its curves are, or how to ignore noise and shifts. It worked that out by itself, from 2,000 examples and a few hundred small steps downhill. The hidden layer learned its own features, ones that survive noise and shifting, which a fixed template cannot.
+
 ```quiz
 - q: "Why does the network beat the template baseline by so much?"
   options:
-    - "It memorised the validation set"
+    - "It memorised the validation pictures"
     - "Its hidden layer learns features that survive noise and shifts, instead of comparing raw pixels with one fixed picture"
-    - "It uses more images at prediction time"
+    - "It looks at more pictures when it predicts"
   answer: 1
   explain: "Learned features generalise better than fixed templates when the inputs vary."
-- q: "The checks test your network on 1,000 newly generated images. Why?"
+- q: "The checks test your network on 1,000 newly made pictures. Why?"
   options:
     - "To make the test longer"
-    - "Only images the network has never seen show whether it generalises"
-    - "Because validation images are too easy"
+    - "Only pictures the network has never seen show whether it generalises"
+    - "Because the validation pictures are too easy"
   answer: 1
   explain: "Fresh data is the honest test of a model."
+- q: "Why does `predict` not need softmax?"
+  options:
+    - "Softmax would make it slower and change the answer"
+    - "Softmax never changes which score is biggest, so argmax of the scores gives the same class"
+    - "Because the network has no output layer"
+  answer: 1
+  explain: "Bigger scores always get bigger probabilities, so the winner is the same."
+- q: "Each picture of 7 rows × 5 columns is flattened. How many inputs does the network have?"
+  options:
+    - "12"
+    - "35"
+    - "10"
+  answer: 1
+  explain: "7 × 5 = 35 pixels, one input each."
+- q: "What do the labels look like after `np.eye(10)[y]`?"
+  options:
+    - "One row of 10 numbers per picture, all 0 except a 1 at the correct digit"
+    - "The digits themselves, 0 to 9"
+    - "The probabilities from the network"
+  answer: 0
+  explain: "One-hot rows, which can be compared directly with the softmax probabilities."
 ```
 
 ## Module complete
 
-You have built logistic regression, k-nearest neighbours and a neural network from scratch, and measured them properly. The last content module turns to the area that has transformed public awareness of AI: **language**.
+You have built k-nearest neighbours, logistic regression and a neural network from scratch, and judged them honestly with the right numbers. That is the heart of modern machine learning, and you understand every line of it. The last content module turns to the area that has made AI famous: **language**. How do computers work with words, and how do AI chatbots actually work?

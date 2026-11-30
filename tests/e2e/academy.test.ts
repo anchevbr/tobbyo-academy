@@ -146,14 +146,14 @@ test('program input: each line of the box answers one input() call, and an empty
   const cell = page.locator('[data-py-cell]').first();
   const out = () => cell.locator('[data-output]').innerText();
   await cell.locator('[data-run]').click();
-  await page.waitForFunction(() => /Welcome aboard/.test(document.querySelector('[data-py-cell] [data-output]')?.textContent ?? ''));
-  assert.match(await out(), /What is your name\? Ada\nWelcome aboard, Ada\./);
+  await page.waitForFunction(() => /Nice to meet you/.test(document.querySelector('[data-py-cell] [data-output]')?.textContent ?? ''));
+  assert.match(await out(), /What is your name\? Lily\nNice to meet you, Lily!/);
   await cell.locator('[data-stdin]').fill('Grace');
   await cell.locator('[data-run]').click();
-  await page.waitForFunction(() => /Grace\./.test(document.querySelector('[data-py-cell] [data-output]')?.textContent ?? ''));
+  await page.waitForFunction(() => /Grace!/.test(document.querySelector('[data-py-cell] [data-output]')?.textContent ?? ''));
   await cell.locator('[data-stdin]').fill('');
   await cell.locator('[data-run]').click();
-  await page.waitForFunction(() => /Welcome aboard, \./.test(document.querySelector('[data-py-cell] [data-output]')?.textContent ?? ''));
+  await page.waitForFunction(() => /Nice to meet you, !/.test(document.querySelector('[data-py-cell] [data-output]')?.textContent ?? ''));
   assert.doesNotMatch(await out(), /EOFError/);
   assert.deepEqual(errors, []);
   await close();

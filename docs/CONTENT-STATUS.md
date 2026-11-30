@@ -7,14 +7,14 @@ runs, every exam answer is confirmed). Only published lessons are built in produ
 
 | Course | Status | Lessons published | In review | Draft | Planned | Exercises | Hours |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| python-ai | published | 111 / 111 | 0 | 0 | 0 | 207 | 60 |
+| python-ai | published | 113 / 113 | 0 | 0 | 0 | 229 | 61 |
 
 ## Python and AI: from first line to neural network
 
 | Module | Lessons published | Planned | Hours (all lessons) |
 | --- | ---: | ---: | ---: |
 | 01 Getting started | 7 / 7 | 0 | 3.7 |
-| 02 Values and variables | 7 / 7 | 0 | 3.7 |
+| 02 Values and variables | 9 / 9 | 0 | 5.5 |
 | 03 Making decisions | 6 / 6 | 0 | 3.0 |
 | 04 Repetition | 7 / 7 | 0 | 3.3 |
 | 05 Collections | 8 / 8 | 0 | 4.2 |

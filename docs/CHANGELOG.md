@@ -3,6 +3,21 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.4.0 · 2026-11-30
+
+Module 2, *Values and variables*, rewritten in the style of Module 1.
+
+- **Deeper and simpler**: labelled boxes for variables, trace tables, a ruler picture for slicing, money in cents,
+  the tax inside a price worked out in words, numbers and Python. 5,700 → 21,800 words.
+- **Two new lessons**: *Changing variables* (overwriting, `score = score + 10`, `+=` and friends, counting, swapping)
+  and *String methods* (`upper`, `strip`, `replace`, `count`, `find`, `startswith`, `in`, chaining). Module 2 is now
+  9 lessons, about 5 h 30 min (was 3 h 40 min); *Indexing and slicing* keeps the address `string-operations`.
+- **More practice**: 14 → 36 exercises and 54 quiz questions, each lesson with a *Common mistakes* section.
+- **The checkpoint is planned before it is built**: pseudocode, constants, the receipt's columns measured in a table,
+  then four steps (one line, the header, the totals, the whole till). *Café Kiln* becomes *Corner Café*, with VAT at
+  20% so the maths stays simple.
+- Tests follow the new *Types, conversion and input* lesson.
+
 ## 1.3.0 · 2026-11-30
 
 Module 1 rewritten as the sample for the course rewrite (owner's review before the other 17 modules).

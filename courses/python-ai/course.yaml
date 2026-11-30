@@ -55,15 +55,17 @@ parts:
           - { id: checkpoint-mission-briefing, title: "Checkpoint: mission briefing", minutes: 35 }
       - id: m02
         title: Values and variables
-        summary: "Store values under names, work with numbers and text, format output and read input."
+        summary: "Store values under names and change them, work with whole numbers, decimals and text, pick out letters, format output neatly and read what the user types."
         lessons:
-          - { id: variables, title: "Variables: giving values names", minutes: 30 }
-          - { id: numbers, title: "Whole numbers and decimals", minutes: 30 }
-          - { id: strings, title: "Text and strings", minutes: 30 }
-          - { id: string-operations, title: "Working with strings", minutes: 35 }
-          - { id: f-strings, title: "Formatting with f-strings", minutes: 30 }
-          - { id: types-and-input, title: "Types, conversion and input", minutes: 35 }
-          - { id: checkpoint-receipt-printer, title: "Checkpoint: receipt printer", minutes: 30 }
+          - { id: variables, title: "Variables: giving values names", minutes: 35 }
+          - { id: changing-variables, title: "Changing variables", minutes: 35 }
+          - { id: numbers, title: "Whole numbers and decimals", minutes: 35 }
+          - { id: strings, title: "Text and strings", minutes: 35 }
+          - { id: string-operations, title: "Indexing and slicing", minutes: 35 }
+          - { id: string-methods, title: "String methods", minutes: 35 }
+          - { id: f-strings, title: "Formatting with f-strings", minutes: 35 }
+          - { id: types-and-input, title: "Types, conversion and input", minutes: 40 }
+          - { id: checkpoint-receipt-printer, title: "Checkpoint: receipt printer", minutes: 45 }
       - id: m03
         title: Making decisions
         summary: "Compare values and let your programs choose what to do with if, elif and else."

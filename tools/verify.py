@@ -3,7 +3,9 @@ Verifies every Tobbyo Academy lesson with CPython, using the same harness the br
   - every runnable example runs without an error (unless marked `python run error`, which must fail),
   - every exercise solution passes its checks,
   - every exercise starter does NOT pass (so learners have something to do), unless `starter_passes: true`,
-  - quizzes are well formed.
+  - quizzes are well formed,
+  - the final exam bank is well formed, every code answer is confirmed by running it, and no exam code, question or
+    correct answer appears word for word in an English lesson (so the exam tests the ideas, not memory of a quiz).
 Usage: python3 tools/verify.py [course-id]   (npm run verify)   (exit code 1 on any problem)
 """
 import json
@@ -30,6 +32,7 @@ def verify_course(course_id):
     base = os.path.join(ROOT, "courses", course_id)
     course = yaml.safe_load(open(os.path.join(base, "course.yaml"), encoding="utf8"))
     problems, stats = [], {"lessons": 0, "examples": 0, "exercises": 0, "quiz": 0, "minutes_published": 0}
+    texts = {}
     for part in course["parts"]:
         for module in part["modules"]:
             for lesson in module["lessons"]:
@@ -38,6 +41,7 @@ def verify_course(course_id):
                     continue
                 key = "{}/{}".format(module["id"], lesson["id"])
                 text = open(path, encoding="utf8").read()
+                texts[key] = text
                 front = yaml.safe_load(text.split("---")[1])
                 stats["lessons"] += 1
                 if front.get("title") != lesson["title"]:
@@ -99,7 +103,7 @@ def verify_course(course_id):
                             stats["quiz"] += 1
                             if not (0 <= q["answer"] < len(q["options"])):
                                 problems.append("{}: quiz answer out of range: {}".format(key, q["q"]))
-    exam_problems, exam_stats = verify_exam(base, course)
+    exam_problems, exam_stats = verify_exam(base, course, texts if LOCALE == "en" else {})
     problems += exam_problems
     stats.update(exam_stats)
     return problems, stats
@@ -115,8 +119,50 @@ def _lines(text):
     return [line.rstrip() for line in text.strip("\n").split("\n")]
 
 
-def verify_exam(base, course):
-    """The final exam bank: well formed, enough questions per part and module, and every code answer checked by running it."""
+def _words(text):
+    """Lower-case words separated by single spaces, so formatting and punctuation do not hide a copy."""
+    return " ".join(re.findall(r"[a-z0-9_]+", text.lower()))
+
+
+# Question wordings shared by many code questions; only their code has to be new.
+GENERIC_QUESTIONS = {"what does this print", "which error does this program raise"}
+
+
+def exam_overlap(bank, texts):
+    """Exam questions whose code, wording or correct answer appears word for word in a lesson (English only)."""
+    lessons = {key: " " + _words(text) + " " for key, text in texts.items()}
+    # Code is compared with its punctuation, because "3 + 4" and "3 * 4" are different questions.
+    sources = {key: " ".join(text.split()) for key, text in texts.items()}
+    problems = []
+    for q in bank.get("questions") or []:
+        where = "exam {}".format(q.get("id", "?"))
+        code_lines = [line for line in (q.get("code") or "").split("\n") if line.strip() and not line.strip().startswith(("import ", "from "))]
+        pieces = []
+        if code_lines:
+            code = " ".join(" ".join(code_lines).split())
+            for key, source in sources.items():
+                if code in source:
+                    problems.append("{}: its code appears word for word in {}; write new code or wording for the exam".format(where, key))
+                    break
+        question = _words(str(q.get("q", "")))
+        if question not in GENERIC_QUESTIONS:
+            pieces.append(("question", question, 26))
+        opts = q.get("options") or []
+        if isinstance(q.get("answer"), int) and 0 <= q["answer"] < len(opts):
+            pieces.append(("correct answer", _words(str(opts[q["answer"]])), 31))
+        for what, words, shortest in pieces:
+            if len(words) < shortest:
+                continue
+            for key, lesson in lessons.items():
+                if " " + words + " " in lesson:
+                    problems.append("{}: its {} appears word for word in {}; write new code or wording for the exam".format(where, what, key))
+                    break
+    return problems
+
+
+def verify_exam(base, course, texts=None):
+    """The final exam bank: well formed, enough questions per part and module, every code answer checked by running it,
+    and nothing copied word for word from the lessons."""
     path = os.path.join(base, "exam.yaml")
     if not os.path.exists(path):
         return [], {}
@@ -181,6 +227,7 @@ def verify_exam(base, course):
     for m in part_of:
         if per_module.get(m, 0) < 3:
             problems.append("exam: module {} has {} questions; at least 3 are needed".format(m, per_module.get(m, 0)))
+    problems += exam_overlap(bank, texts or {})
     return problems, {"exam_questions": len(seen), "exam_per_part": per_part}
 
 

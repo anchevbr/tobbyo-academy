@@ -3,6 +3,19 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.20.1 · 2026-11-30
+
+The final exam bank is aligned with the rewritten lessons.
+
+- **43 questions rewritten** so that the exam tests the ideas, not memory of a lesson. 21 code questions had code (or
+  output) that now appears in a lesson or its quiz; they have new code that tests the same idea. 22 idea questions had
+  the same wording as a lesson quiz; they are now small situations, some worked out with numbers. Every module still
+  has at least 3 questions, and the bank still has 148. (Exam questions are not quoted here, so they stay private.)
+- **The verifier now checks this.** `npm run verify` reports any exam question whose code, wording or correct answer
+  appears word for word in an English lesson, so the lessons and the exam cannot drift back together.
+- The bank has no Greek names; it already used international names.
+- `docs/ACADEMY.md`: the status table shows the rewritten course (128 lessons, 477 exercises, about 81 hours).
+
 ## 1.20.0 · 2026-11-30
 
 Module 18, *Capstone and final exam*, rewritten in the same style, and split into six lessons.

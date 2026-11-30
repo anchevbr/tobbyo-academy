@@ -9,8 +9,8 @@ The Academy lives in its own repository (`anchevbr/tobbyo-academy`) since 2026-1
 | | |
 | --- | --- |
 | Course | Python and AI: from first line to neural network (`courses/python-ai/`) |
-| Syllabus | 3 parts, 18 modules, 109 lessons, about 58 hours |
-| Published | All three parts: 109 lessons, 192 exercises, 380 runnable examples, about 58 hours |
+| Syllabus | 3 parts, 18 modules, 128 lessons, about 81 hours |
+| Published | All three parts, rewritten for every age (1.3.0 to 1.20.0): 128 lessons, 477 exercises, 901 runnable examples, about 81 hours |
 | Final exam | Open. 40 questions drawn from a bank of 148, 60 minutes, pass mark 70%, marked on the server |
 | Certificate | Free certificate of completion with an ID and a public verification page. Not an accredited qualification |
 | Languages | English. Greek is planned once a native speaker reviews it |
@@ -154,7 +154,7 @@ For every lesson, the verifier checks that:
 - no block contains an inner fence that would end it early;
 - titles match `course.yaml` and descriptions are 10 to 220 characters;
 - every lesson that imports NumPy declares it under `packages`;
-- the final exam bank is well formed, and every code question's answer is confirmed by running the code (see below).
+- the final exam bank is well formed, every code question's answer is confirmed by running the code, and no exam code, question or correct answer appears word for word in an English lesson (see below).
 
 CI runs it on every push. The browser tests (`tests/e2e/academy.test.ts`) drive the real lesson pages in Chromium. A stand-in runtime forwards each request to the same harness on CPython, because Pyodide cannot be downloaded in every CI environment. They cover:
 
@@ -179,6 +179,7 @@ The final exam is the only part of the Academy that uses the server. Everything 
 - `check: raises` with `raises: TypeError`: the verifier confirms the code raises that exception, and that only the correct option names it.
 - Every module needs at least 3 questions, and every part at least three times the number drawn from it.
 - Never show the correct answers anywhere on the site: questions are reused across attempts.
+- Do not copy lessons into the bank, or the bank into lessons. An exam question should test the idea with new code or a new situation: no exam code, question wording or correct answer should appear word for word in a lesson, including its quizzes. `npm run verify` checks this.
 - The bank is only as private as this repository. If the repository is ever made public, move the bank out of it first (for example into `DATA_DIR`) and write new questions, because the old ones will have been exposed.
 
 **An attempt** (`src/academy/exam.ts`, `server/academy.ts`):

@@ -20,24 +20,24 @@ questions:
     module: m01
     q: "What does this print?"
     code: |
-      print("3" + "4")
-    options: ["`7`", "`34`", "`3 4`", "An error"]
+      print("5" + "1")
+    options: ["`6`", "`51`", "`5 1`", "An error"]
     answer: 1
     check: output
   - id: m01-b
     module: m01
     q: "What does this print?"
     code: |
-      print(7 // 2, 7 % 2)
-    options: ["`3.5 1`", "`3 1`", "`3 0.5`", "`4 1`"]
+      print(17 // 4, 17 % 4)
+    options: ["`4.25 1`", "`4 1`", "`4 0.25`", "`5 1`"]
     answer: 1
     check: output
   - id: m01-c
     module: m01
     q: "What does this print?"
     code: |
-      print(2 + 3 * 4 ** 2)
-    options: ["`50`", "`400`", "`146`", "`98`"]
+      print(1 + 2 * 3 ** 2)
+    options: ["`19`", "`27`", "`37`", "`49`"]
     answer: 0
     check: output
   - id: m01-d
@@ -62,8 +62,8 @@ questions:
     module: m01
     q: "What does this print?"
     code: |
-      print(10 / 4)
-    options: ["`2`", "`2.5`", "`2.0`", "`2r2`"]
+      print(9 / 2)
+    options: ["`4`", "`4.5`", "`4.0`", "`4r1`"]
     answer: 1
     check: output
   - id: m01-g
@@ -141,7 +141,7 @@ questions:
     module: m02
     q: "What does this print?"
     code: |
-      print(0.1 + 0.2 == 0.3)
+      print(0.1 * 3 == 0.3)
     options: ["`True`", "`False`", "`0.3`", "An error"]
     answer: 1
     check: output
@@ -149,7 +149,7 @@ questions:
     module: m02
     q: "What does this print?"
     code: |
-      print(type(6 / 3).__name__)
+      print(type(4 * 2.0).__name__)
     options: ["`int`", "`float`", "`str`", "`number`"]
     answer: 1
     check: output
@@ -173,9 +173,9 @@ questions:
     module: m03
     q: "What does this print?"
     code: |
-      print(3 < 5 and 5 < 4 or not False)
+      print(not 2 > 1 or 4 < 3 and True)
     options: ["`True`", "`False`", "`None`", "An error"]
-    answer: 0
+    answer: 1
     check: output
   - id: m03-c
     module: m03
@@ -281,10 +281,10 @@ questions:
     module: m04
     q: "What does this print?"
     code: |
-      for i in range(3):
+      for i in range(1, 4):
           for j in range(i):
-              print(j, end="")
-    options: ["`012`", "`001`", "`0012`", "`01`"]
+              print(i, end="")
+    options: ["`123`", "`122333`", "`112233`", "`111222333`"]
     answer: 1
     check: output
   - id: m04-f
@@ -303,11 +303,11 @@ questions:
     module: m04
     q: "What does this print?"
     code: |
-      for n in range(10):
-          if n * n > 20:
+      for n in range(1, 10):
+          if n * 3 > 10:
               break
       print(n)
-    options: ["`4`", "`5`", "`9`", "`20`"]
+    options: ["`3`", "`4`", "`9`", "`10`"]
     answer: 1
     check: output
   - id: m04-h
@@ -352,11 +352,11 @@ questions:
     module: m05
     q: "What does this print?"
     code: |
-      d = {"x": 1}
-      d["y"] = 2
-      d["x"] += 10
+      d = {"a": 5}
+      d["b"] = 1
+      d["a"] -= 2
       print(d)
-    options: ["`{'x': 1, 'y': 2}`", "`{'x': 11, 'y': 2}`", "`{'x': 11}`", "An error"]
+    options: ["`{'a': 5, 'b': 1}`", "`{'a': 3, 'b': 1}`", "`{'a': 3}`", "An error"]
     answer: 1
     check: output
   - id: m05-d
@@ -381,25 +381,25 @@ questions:
     module: m05
     q: "What does this print?"
     code: |
-      print([n * 2 for n in range(5) if n % 2 == 0])
-    options: ["`[0, 4, 8]`", "`[2, 6]`", "`[0, 2, 4]`", "`[0, 2, 4, 6, 8]`"]
+      print([n + 1 for n in range(6) if n % 3 == 0])
+    options: ["`[1, 4]`", "`[0, 3]`", "`[1, 2, 3, 4, 5, 6]`", "`[3, 6]`"]
     answer: 0
     check: output
   - id: m05-g
     module: m05
     q: "Which error does this program raise?"
     code: |
-      point = (1, 2, 3)
-      point[0] = 5
+      colours = ("red", "green")
+      colours[1] = "blue"
     options: ["IndexError", "TypeError", "ValueError", "None: it changes the tuple"]
     answer: 1
     check: raises
     raises: TypeError
   - id: m05-h
     module: m05
-    q: "A program must check many times whether a username is already taken, among a million names. Which collection makes each check fast?"
-    options: ["A list", "A tuple", "A set", "A string with all the names"]
-    answer: 2
+    q: "A spell checker looks up every word of a long essay among 200,000 valid words. Which way of storing the valid words makes each lookup fastest?"
+    options: ["A list, checked with `in`", "A set, checked with `in`", "One long string, checked with `in`", "A tuple, checked with `in`"]
+    answer: 1
   - id: m05-i
     module: m05
     q: "What does this print?"
@@ -452,13 +452,13 @@ questions:
     module: m06
     q: "Which error does this program raise?"
     code: |
-      total = 0
+      count = 10
 
-      def add(n):
-          total += n
+      def bump():
+          count = count + 1
 
-      add(1)
-    options: ["NameError", "UnboundLocalError", "TypeError", "None: total becomes 1"]
+      bump()
+    options: ["NameError", "UnboundLocalError", "TypeError", "None: count becomes 11"]
     answer: 1
     check: raises
     raises: UnboundLocalError
@@ -504,8 +504,8 @@ questions:
     check: output
   - id: m06-h
     module: m06
-    q: "Which of these describes a well-designed function?"
-    options: ["It does several jobs so the program needs fewer functions", "It does one job, has a name that says what, and returns its result", "It reads and changes global variables instead of taking parameters", "It prints its result so the caller cannot misuse it"]
+    q: "Which of these functions is designed best?"
+    options: ["`process(data)`: reads a file, cleans it, prints a report and returns nothing", "`average(numbers)`: returns the mean of a list of numbers", "`do_stuff(a, b, c, d, e)`: changes a global list depending on its five arguments", "`f(x)`: prints its result instead of returning it"]
     answer: 1
   - id: m06-i
     module: m06
@@ -527,13 +527,13 @@ questions:
     q: "What does this print?"
     code: |
       try:
-          x = 1 / 0
-      except ZeroDivisionError:
-          x = 0
+          n = int("ten")
+      except ValueError:
+          n = -1
       finally:
-          print("done", end=" ")
-      print(x)
-    options: ["`done 0`", "`0`", "`done`", "An error"]
+          print("checked", end=" ")
+      print(n)
+    options: ["`checked -1`", "`-1`", "`checked`", "An error"]
     answer: 0
     check: output
   - id: m07-b
@@ -554,9 +554,9 @@ questions:
     check: output
   - id: m07-c
     module: m07
-    q: "A traceback lists several function calls. Where is the line that actually raised the error?"
-    options: ["In the first call listed", "In the last call listed, just above the error message", "In the line of the program's first `import`", "Tracebacks do not show it"]
-    answer: 1
+    q: "A traceback lists three calls: `main()` at line 30, then `load()` at line 12, then `parse()` at line 4, followed by `ValueError: invalid literal for int()`. Which line raised the error?"
+    options: ["Line 30, in `main()`", "Line 12, in `load()`", "Line 4, in `parse()`", "The first line of the file"]
+    answer: 2
   - id: m07-d
     module: m07
     q: "Which error does this program raise?"
@@ -583,8 +583,8 @@ questions:
     check: output
   - id: m07-f
     module: m07
-    q: "A function returns a wrong result for some inputs. What is the most effective first step?"
-    options: ["Rewrite the function from scratch", "Find the smallest input that shows the problem, then inspect the values step by step", "Add `try`/`except` around the call", "Run it many more times to see if the problem disappears"]
+    q: "Your `average` function gives a wrong answer for a list of 5,000 numbers. What should you do first?"
+    options: ["Rewrite the function from scratch", "Find the smallest list that still gives a wrong answer, then follow its values step by step", "Test it on a bigger list", "Round the result so the error is less visible"]
     answer: 1
   - id: m07-g
     module: m07
@@ -598,8 +598,14 @@ questions:
     raises: KeyError
   - id: m07-h
     module: m07
-    q: "Why is a bare `except:` (catching every exception) usually a bad idea?"
-    options: ["It makes the program slower", "It hides every error, including bugs and typos you need to see", "It only catches syntax errors", "Python does not allow it"]
+    q: "The name `bonus` was never defined. What happens when this runs?"
+    code: |
+      text = "5"
+      try:
+          total = int(text) + bonus
+      except:
+          total = 0
+    options: ["A NameError is shown, so you see the mistake", "`total` silently becomes 0, and the NameError is hidden", "Python refuses to start the program", "`total` becomes the number in `text`"]
     answer: 1
 
   # m08 Files and data formats
@@ -641,8 +647,8 @@ questions:
     check: output
   - id: m08-d
     module: m08
-    q: "Why is `with open(...) as f:` the recommended way to work with a file?"
-    options: ["It reads the file faster", "It closes the file automatically, even if an error happens", "It creates a backup of the file", "It is the only way to open a file for writing"]
+    q: "Code inside `with open(\"log.txt\", \"a\") as f:` raises an error halfway through the block. What happens to the file?"
+    options: ["It stays open until the program ends", "It is closed automatically as the block is left, even though an error happened", "It is deleted", "Its contents are erased"]
     answer: 1
   - id: m08-e
     module: m08
@@ -665,8 +671,11 @@ questions:
     check: output
   - id: m08-g
     module: m08
-    q: "What happens when you open an existing file with mode `\"w\"`?"
-    options: ["New text is added at the end", "Its contents are erased first", "Python raises an error because the file exists", "The file is opened read-only"]
+    q: "Before this runs, `notes.txt` contains `old`. What does it contain afterwards?"
+    code: |
+      with open("notes.txt", "w", encoding="utf-8") as f:
+          f.write("new")
+    options: ["`oldnew`", "`new`", "`old`", "Nothing: Python raises an error because the file exists"]
     answer: 1
 
   # m09 The standard library
@@ -685,17 +694,17 @@ questions:
     q: "What does this print?"
     code: |
       from datetime import date, timedelta
-      print(date(2026, 2, 27) + timedelta(days=2))
-    options: ["`2026-02-29`", "`2026-03-01`", "`2026-03-02`", "An error"]
-    answer: 1
+      print(date(2026, 3, 1) - timedelta(days=1))
+    options: ["`2026-02-28`", "`2026-02-29`", "`2026-02-30`", "`2026-03-00`"]
+    answer: 0
     check: output
   - id: m09-c
     module: m09
     q: "What does this print?"
     code: |
       import math
-      print(math.floor(-2.5), math.ceil(2.1))
-    options: ["`-2 3`", "`-3 3`", "`-3 2`", "`-2 2`"]
+      print(math.floor(-1.2), math.ceil(-1.2))
+    options: ["`-1 -1`", "`-2 -1`", "`-2 -2`", "`-1 -2`"]
     answer: 1
     check: output
   - id: m09-d
@@ -704,10 +713,10 @@ questions:
     code: |
       from collections import defaultdict
       groups = defaultdict(list)
-      for word in ["apple", "avocado", "banana"]:
-          groups[word[0]].append(word)
+      for word in ["sun", "sky", "moon", "star"]:
+          groups[len(word)].append(word)
       print(dict(groups))
-    options: ["`{'a': ['apple', 'avocado'], 'b': ['banana']}`", "`{'a': 'avocado', 'b': 'banana'}`", "`{'apple': 'a', 'avocado': 'a', 'banana': 'b'}`", "A KeyError"]
+    options: ["`{3: ['sun', 'sky'], 4: ['moon', 'star']}`", "`{3: 'sky', 4: 'star'}`", "`{'sun': 3, 'sky': 3, 'moon': 4, 'star': 4}`", "A KeyError"]
     answer: 0
     check: output
   - id: m09-e
@@ -715,29 +724,29 @@ questions:
     q: "What does this print?"
     code: |
       import itertools
-      print(list(itertools.combinations("ABC", 2)))
-    options: ["`[('A', 'B'), ('A', 'C'), ('B', 'C')]`", "`[('A', 'B'), ('B', 'A'), ('A', 'C'), ('C', 'A'), ('B', 'C'), ('C', 'B')]`", "`['AB', 'BC']`", "`[('A', 'A'), ('B', 'B'), ('C', 'C')]`"]
+      print(list(itertools.product("AB", "xy")))
+    options: ["`[('A', 'x'), ('A', 'y'), ('B', 'x'), ('B', 'y')]`", "`[('A', 'x'), ('B', 'y')]`", "`[('A', 'B'), ('x', 'y')]`", "`['Ax', 'By']`"]
     answer: 0
     check: output
   - id: m09-f
     module: m09
-    q: "Why would you call `random.seed(42)` at the start of a simulation?"
-    options: ["To make the numbers more random", "To get the same sequence of random numbers every run, so results can be reproduced", "To make the program faster", "To limit the numbers to 42 or less"]
+    q: "Two classmates run the same dice simulation and get different results. What makes their results identical?"
+    options: ["Using `random.randint` instead of `random.random`", "Calling `random.seed` with the same number at the start", "Running the simulation twice", "Importing `random` twice"]
     answer: 1
   - id: m09-g
     module: m09
     q: "What does this print?"
     code: |
       from functools import reduce
-      print(reduce(lambda a, b: a * b, [1, 2, 3, 4]))
-    options: ["`10`", "`24`", "`[1, 2, 6, 24]`", "`4`"]
-    answer: 1
+      print(reduce(lambda a, b: a + b * b, [1, 2, 3]))
+    options: ["`14`", "`6`", "`36`", "`[1, 5, 14]`"]
+    answer: 0
     check: output
   - id: m09-h
     module: m09
-    q: "After `from math import sqrt`, how do you call the square root function?"
-    options: ["`math.sqrt(9)`", "`sqrt(9)`", "`math(sqrt(9))`", "`import.sqrt(9)`"]
-    answer: 1
+    q: "After `import random as rnd`, how do you call `randint`?"
+    options: ["`randint(1, 6)`", "`random.randint(1, 6)`", "`rnd.randint(1, 6)`", "`rnd(randint(1, 6))`"]
+    answer: 2
 
   # m10 Object-oriented programming
   - id: m10-a
@@ -841,9 +850,22 @@ questions:
     check: output
   - id: m10-g
     module: m10
-    q: "In a method such as `def deposit(self, amount):`, what is `self`?"
-    options: ["The class itself", "The object the method was called on", "A copy of the object", "A keyword that must be passed by the caller"]
+    q: "What does this print?"
+    code: |
+      class Lamp:
+          def __init__(self):
+              self.on = False
+
+          def switch(self):
+              self.on = not self.on
+
+      a = Lamp()
+      b = Lamp()
+      a.switch()
+      print(a.on, b.on)
+    options: ["`True True`", "`True False`", "`False False`", "An error: `switch` needs an argument"]
     answer: 1
+    check: output
   - id: m10-h
     module: m10
     q: "What does this print?"
@@ -934,21 +956,21 @@ questions:
     module: m11
     q: "What does this print?"
     code: |
-      print([x * y for x in range(1, 3) for y in range(1, 3)])
-    options: ["`[1, 4]`", "`[1, 2, 2, 4]`", "`[[1, 2], [2, 4]]`", "`[2, 4]`"]
-    answer: 1
+      print([a + b for a in "xy" for b in "12"])
+    options: ["`['x1', 'x2', 'y1', 'y2']`", "`['x1', 'y2']`", "`['x1', 'y1', 'x2', 'y2']`", "`[['x1', 'x2'], ['y1', 'y2']]`"]
+    answer: 0
     check: output
   - id: m11-i
     module: m11
-    q: "You need the sum of the squares of 10 million numbers. Why is `sum(n * n for n in range(10_000_000))` better than `sum([n * n for n in range(10_000_000)])`?"
-    options: ["It gives a more precise result", "It never builds the list of 10 million squares, so it uses very little memory", "Generators run in parallel", "The list version gives the wrong answer"]
+    q: "Which of these uses the least memory to add up the squares of 50 million numbers?"
+    options: ["`sum([n * n for n in range(50_000_000)])`", "`sum(n * n for n in range(50_000_000))`", "`sum(list(map(lambda n: n * n, range(50_000_000))))`", "They all use the same memory"]
     answer: 1
 
   # m12 Algorithms and complexity
   - id: m12-a
     module: m12
-    q: "What must be true of a list before you can use binary search on it?"
-    options: ["It must contain only numbers", "It must be sorted", "It must have an even length", "It must contain no duplicates"]
+    q: "Binary search on `[8, 3, 5, 1, 9]`, looking for 1, says it is not there, although it is. Why?"
+    options: ["Binary search only works on lists with an even length", "The list is not sorted, so cutting the search in half can throw away the part that holds 1", "1 is too small to be found", "Binary search only finds the first item"]
     answer: 1
   - id: m12-b
     module: m12
@@ -959,12 +981,13 @@ questions:
     module: m12
     q: "What is the time complexity of this function for a list of length n?"
     code: |
-      def has_pair_sum(items, target):
-          for a in items:
-              for b in items:
-                  if a + b == target:
-                      return True
-          return False
+      def count_equal_pairs(items):
+          count = 0
+          for i in range(len(items)):
+              for j in range(len(items)):
+                  if items[i] == items[j]:
+                      count += 1
+          return count
     options: ["O(1)", "O(log n)", "O(n)", "O(n²)"]
     answer: 3
   - id: m12-d
@@ -1009,14 +1032,18 @@ questions:
     check: output
   - id: m12-h
     module: m12
-    q: "Which method finds the route with the fewest stops in a network where every connection counts the same?"
-    options: ["Breadth-first search", "Sorting the stations alphabetically", "Binary search", "Trying random routes"]
-    answer: 0
+    q: "On a metro map where every ride from one stop to the next counts the same, you want the trip with the fewest stops. Which approach is guaranteed to find it?"
+    options: ["Depth-first search, following one path as far as it goes", "Breadth-first search: all stops 1 ride away, then 2 rides away, and so on", "Trying random routes", "Visiting the stations in alphabetical order"]
+    answer: 1
   - id: m12-i
     module: m12
-    q: "Python's `sorted` is stable. What does that mean?"
-    options: ["It never raises an error", "Items that compare equal keep their original order", "It always takes the same time", "It sorts in place"]
-    answer: 1
+    q: "What does this print?"
+    code: |
+      people = [("Ana", 30), ("Ben", 25), ("Cai", 30)]
+      print([name for name, age in sorted(people, key=lambda p: p[1])])
+    options: ["`['Ben', 'Ana', 'Cai']`", "`['Ben', 'Cai', 'Ana']`", "`['Ana', 'Cai', 'Ben']`", "`['Ana', 'Ben', 'Cai']`"]
+    answer: 0
+    check: output
 
   # ---------- Part 3: Data and AI ----------
 
@@ -1160,13 +1187,13 @@ questions:
   # m15 Machine learning foundations
   - id: m15-a
     module: m15
-    q: "What makes a learning problem supervised?"
-    options: ["A person watches the model while it trains", "The training examples come with the correct answers (labels)", "The model has no parameters", "It uses only images"]
+    q: "Which of these is a supervised learning problem?"
+    options: ["Grouping customers into types when nobody has labelled them", "Predicting house prices from past sales whose prices are known", "Shuffling a playlist", "Sorting a list of numbers"]
     answer: 1
   - id: m15-b
     module: m15
-    q: "What does one step of gradient descent do?"
-    options: ["Tries every possible parameter value", "Moves the parameters a small step in the direction that reduces the loss", "Deletes the examples with the largest errors", "Sorts the training data"]
+    q: "A model has one weight, w = 2.0. The slope of the loss at w is +4 and the learning rate is 0.1. What is w after one step of gradient descent?"
+    options: ["2.4", "1.6", "2.0", "-2.0"]
     answer: 1
   - id: m15-c
     module: m15
@@ -1186,8 +1213,8 @@ questions:
     check: output
   - id: m15-e
     module: m15
-    q: "Why must the test set stay unseen until the very end?"
-    options: ["Test data is usually lower quality", "Any decision based on it makes its result an over-optimistic estimate of performance on new data", "Models cannot read test data", "It saves time"]
+    q: "A team tries 50 model settings and keeps the one with the best test score, 91%. Why is 91% probably too optimistic?"
+    options: ["Test sets are always harder than training sets", "The test set was used to choose, so the winning setting partly fits the test set's quirks", "50 settings are too few", "It is not optimistic: the test set was never used for training"]
     answer: 1
   - id: m15-f
     module: m15
@@ -1243,14 +1270,14 @@ questions:
     answer: 0
   - id: m16-e
     module: m16
-    q: "Why must features be scaled before using k-nearest neighbours?"
-    options: ["k-NN only accepts values between 0 and 1", "Distances are dominated by the features with the largest numbers", "Scaling makes k-NN train faster", "Without scaling k-NN cannot handle ties"]
+    q: "A k-nearest-neighbours model uses yearly income in euros (around 30,000) and age in years (around 40), without scaling. What happens?"
+    options: ["Both features count equally", "The distances depend almost only on income", "The distances depend almost only on age", "The model cannot run"]
     answer: 1
   - id: m16-f
     module: m16
-    q: "Why does a neural network need a non-linear activation, such as ReLU, between its layers?"
-    options: ["Without it, the layers together are still one linear function", "It makes training use less memory", "It keeps the weights positive", "It is needed to compute the loss"]
-    answer: 0
+    q: "A network has three layers but no activation function between them. What can it learn?"
+    options: ["Anything a deep network with activations can learn", "Only what a single linear layer can learn", "Only the XOR pattern", "Nothing at all"]
+    answer: 1
   - id: m16-g
     module: m16
     q: "What does this print?"
@@ -1262,8 +1289,8 @@ questions:
     check: output
   - id: m16-h
     module: m16
-    q: "What does backpropagation compute?"
-    options: ["The predictions for new data", "The gradient of the loss with respect to every weight, using the chain rule", "The best learning rate", "The number of hidden neurons"]
+    q: "Which order describes one training step of a neural network?"
+    options: ["Update the weights, compute the loss, then run the forward pass", "Forward pass, compute the loss, backpropagation to get each weight's gradient, then update the weights", "Backpropagation, update the weights, then the forward pass", "Only the forward pass: the weights update themselves"]
     answer: 1
   - id: m16-i
     module: m16
@@ -1278,9 +1305,9 @@ questions:
     check: output
   - id: m16-j
     module: m16
-    q: "What does softmax do to a network's output scores?"
-    options: ["Rounds them to whole numbers", "Turns them into probabilities that are positive and add up to 1", "Picks the smallest score", "Removes the negative scores"]
-    answer: 1
+    q: "A softmax layer gives three classes the probabilities 0.7, 0.2 and one missing value. What is the missing value?"
+    options: ["0.1", "0.3", "1.0", "It cannot be known"]
+    answer: 0
 
   # m17 Language and modern AI
   - id: m17-a
@@ -1306,9 +1333,9 @@ questions:
     check: output
   - id: m17-d
     module: m17
-    q: "At its core, what does a language model do?"
-    options: ["Looks up answers in a database of facts", "Predicts the next token from the text so far", "Translates every input into English first", "Checks text against a list of correct sentences"]
-    answer: 1
+    q: "A language model has just read \"The cat sat on the\". What does it produce?"
+    options: ["A probability for every possible next token, from which one is picked", "The single correct answer, looked up in a database", "A summary of the sentence so far", "Nothing until the sentence is finished"]
+    answer: 0
   - id: m17-e
     module: m17
     q: "When generating text, what does a higher sampling temperature do?"

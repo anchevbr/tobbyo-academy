@@ -13,7 +13,7 @@ Module 1 rewritten as the sample for the course rewrite (owner's review before t
 - **Two new lessons**: *What is a program?* (instructions, order, a literal computer, input → process → output) and
   *Sharing and leftovers* (`//`, `%`, `**`, minutes into hours, odd and even, clock arithmetic, the full order of
   operations). Module 1 is now 7 lessons, about 3 h 40 min; existing lesson addresses are unchanged.
-- **More practice**: 13 → 26 exercises, more quiz questions, *Common mistakes* sections with the real error messages
+- **More practice**: 8 → 23 exercises, 37 quiz questions, *Common mistakes* sections with the real error messages
   (checked against the course's own Python harness).
 - **Examples that travel**: no Greek names or towns in English lessons (Mia, Leo, Priya; London, Paris, Rome, Tokyo).
 - **Translation-ready layout**: lessons move to `courses/<course>/en/`; a translation adds `courses/<course>/<locale>/`

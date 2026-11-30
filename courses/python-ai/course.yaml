@@ -106,16 +106,17 @@ parts:
           - { id: checkpoint-inventory, title: "Checkpoint: inventory manager", minutes: 45 }
       - id: m06
         title: Functions
-        summary: "Package logic into reusable, well-named functions, and meet scope, higher-order functions and recursion."
+        summary: "Package work into reusable, well-named functions, follow how a call runs, and meet scope, functions as values and recursion."
         lessons:
-          - { id: defining-functions, title: "Defining functions", minutes: 30 }
+          - { id: defining-functions, title: "Defining functions", minutes: 35 }
           - { id: parameters-and-return, title: "Parameters and return values", minutes: 35 }
-          - { id: default-and-keyword-arguments, title: "Default and keyword arguments", minutes: 30 }
-          - { id: scope, title: "Scope: where names live", minutes: 25 }
-          - { id: functions-as-values, title: "Functions as values", minutes: 30 }
-          - { id: recursion, title: "Recursion", minutes: 30 }
-          - { id: writing-good-functions, title: "Writing good functions", minutes: 20 }
-          - { id: checkpoint-gradebook, title: "Checkpoint: grade book", minutes: 40 }
+          - { id: how-calls-work, title: "How a function call works", minutes: 35 }
+          - { id: default-and-keyword-arguments, title: "Default and keyword arguments", minutes: 35 }
+          - { id: scope, title: "Scope: where names live", minutes: 30 }
+          - { id: functions-as-values, title: "Functions as values", minutes: 35 }
+          - { id: recursion, title: "Recursion", minutes: 35 }
+          - { id: writing-good-functions, title: "Writing good functions", minutes: 35 }
+          - { id: checkpoint-gradebook, title: "Checkpoint: grade book", minutes: 50 }
 
   - id: p2
     title: Python for real work

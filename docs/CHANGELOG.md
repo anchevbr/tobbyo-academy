@@ -3,6 +3,23 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.8.0 · 2026-11-30
+
+Module 6, *Functions*, rewritten in the same style. **Part 1 is now complete in the new style** (Modules 1 to 6,
+about 30 hours).
+
+- **Functions from everyday pictures**: recipe cards and choruses, a juice machine for inputs and outputs, bookmarks
+  for the call stack, a queue for recursion. Python functions are connected to functions in maths (f(x) = 2x + 1,
+  tables of values, composition), with factorials, Fibonacci numbers and digit sums worked out three ways.
+  8,300 → 22,200 words.
+- **New lesson**: *How a function call works* (fresh local variables, the call stack, why assigning to a parameter
+  never changes the caller's variable but changing a list does, reading a traceback through several functions).
+  Module 6 is now 9 lessons, about 5 h 25 min (was 4 h).
+- Top-down design with stubs, keeping `input` and `print` at the edges, shadowing built-in names like `sum`, and
+  `print`'s `sep` are now taught.
+- **More practice**: 15 → 33 exercises and 45 quiz questions. The grade-book checkpoint gets a top-down plan, a
+  data-flow picture and two warm-ups; the browser test now finds the checkpoint after the warm-ups.
+
 ## 1.7.0 · 2026-11-30
 
 Module 5, *Collections*, rewritten in the same style.

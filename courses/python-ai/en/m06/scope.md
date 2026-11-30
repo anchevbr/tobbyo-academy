@@ -1,180 +1,353 @@
 ---
 title: "Scope: where names live"
 status: published
-description: Understand local and global variables, why a function cannot simply change a variable outside it, and why passing values in and out is the better design.
+description: Learn where each variable can be seen - inside a function or in the whole program - why changing a global from a function goes wrong, and how parameters and return values keep functions clean.
 objectives:
-  - "Tell local variables from global ones"
-  - "Explain the UnboundLocalError and how to avoid it"
-  - "Design functions that use parameters and return values instead of globals"
+  - "Tell local variables from global variables"
+  - "Explain why assigning inside a function creates a new local variable"
+  - "Understand and fix an UnboundLocalError"
+  - "Replace global variables with parameters and return values"
+  - "Avoid hiding Python's own names, such as sum and list"
 ---
-Every name in Python lives somewhere. Where a name can be seen is called its **scope**. Understanding scope explains several puzzling errors, and leads to a simple rule for writing good functions.
+In your home, when someone says "put it in the kitchen", everyone knows which kitchen they mean: yours. At a friend's house, "the kitchen" means **their** kitchen. The same word, "kitchen", means a different room depending on **where you are** when you say it.
 
-## Local variables
+Names in a program work the same way. A variable created inside a function belongs to that function. A variable created outside all functions belongs to the whole program. The part of a program where a name can be used is called its **scope**. Understanding scope explains some confusing errors, and it shows why good functions take their inputs as parameters and give their results with `return`.
 
-A variable created inside a function is **local**: it exists only while the function runs, and is invisible outside.
+## Local and global
+
+A variable created at the top level of a program, outside any function, is a **global variable**. A variable created inside a function, including its parameters, is a **local variable** (you met these in the lesson on how calls work).
+
+```python run
+greeting = "Hello"          # global
+
+def welcome(name):
+    message = f"{greeting}, {name}!"   # message and name are local
+    return message
+
+print(welcome("Lily"))
+print(greeting)
+```
+
+Two things happen here:
+
+- The function **reads** the global `greeting`. A function can see the global variables of the program.
+- The function's local variables, `name` and `message`, exist only during the call. The main program cannot see them.
+
+Think of the global variables as things on a notice board in a school's main hall: every classroom can read them. A local variable is written on one classroom's whiteboard, and only that classroom can see it. And when the lesson ends, the board is wiped.
+
+## Assigning inside a function makes a new local
+
+What if a function **assigns** to a name that is also global?
+
+```python run
+score = 100
+
+def reset():
+    score = 0
+    print(f"Inside: {score}")
+
+reset()
+print(f"Outside: {score}")
+```
+
+Inside, 0. Outside, still 100! Assigning to `score` inside the function did not change the global. Instead, it created a **new local** variable that happens to have the same name. The local one hides the global one, but only inside the function. This is called **shadowing**.
+
+This is a safety feature. When you write a function, you can choose any local names you like without worrying about breaking a variable with the same name somewhere else in a big program.
+
+## UnboundLocalError
+
+Now a puzzle. This program tries to add to a global total from a function:
 
 ```python run error
-def make_tea():
-    water = "boiling"
-    return "tea"
+total = 0
 
-make_tea()
-print(water)
+def add(n):
+    total += n
+
+add(1)
 ```
 
-That is a good thing. You can use a name such as `total` inside twenty different functions without them interfering with one another, just as two people called Maria in two different offices do not get each other's post.
+Python stops with `UnboundLocalError: cannot access local variable 'total' where it is not associated with a value`. That is a long message. What does it mean?
 
-Parameters are local variables too.
+Before running a function, Python looks through its whole body. If a name is **assigned** anywhere in the function (and `total += n` is an assignment: it means `total = total + n`), Python decides that this name is **local** for the entire function. So inside `add`, `total` is a local variable. Then `total + n` tries to read the local `total`, which has not been given a value yet. "Unbound" means "has no value".
 
-## Reading a global variable
+In plain words: "you told me `total` is a local variable here, but you are using it before giving it a value".
 
-A variable created outside any function is **global**. A function can read it:
+## The global keyword, and why to avoid it
+
+Python does have a way to say "I really mean the global variable": the keyword **`global`**.
 
 ```python run
-VAT_RATE = 0.24
+total = 0
 
-def with_vat(price):
-    return price * (1 + VAT_RATE)
+def add(n):
+    global total
+    total += n
 
-print(round(with_vat(10), 2))
+add(1)
+add(5)
+print(total)
 ```
 
-Reading a global **constant** like this is common and fine. (Remember the convention: CAPITALS for values that should not change.)
+It works. But experienced programmers use `global` very rarely, because it makes programs hard to understand. If many functions can change a global variable, then when its value is wrong, any of them could be the culprit. You cannot understand a function by reading it alone: you also need to know what all the other functions did to the globals before it ran. And a function that changes globals is hard to test, because its result depends on, and changes, things outside it.
 
-## Assigning creates a local
+There is a much better way, which you already know: **pass values in as parameters, and send results out with `return`**.
 
-Assigning to a name inside a function makes it local to that function, **for the whole function**. This produces a confusing error:
+```python run
+def add(total, n):
+    """Return total plus n."""
+    return total + n
+
+total = 0
+total = add(total, 1)
+total = add(total, 5)
+print(total)
+```
+
+Now `add` is completely self-contained. Everything it needs comes in through its parameters, and everything it produces goes out through `return`. You can understand it, and test it, all on its own. A function like this, which only depends on its arguments and does not change anything outside itself, is called a **pure function**. Pure functions are the easiest kind of code to get right.
+
+### Constants are fine
+
+Reading a global is not a problem when it never changes. Fixed values, written in CAPITALS as you learned in Module 2, are often kept at the top of a program and read by functions:
+
+```python run
+VAT_RATE = 0.20
+
+def price_with_vat(price):
+    """Return price with VAT added."""
+    return round(price * (1 + VAT_RATE), 2)
+
+print(price_with_vat(10))
+```
+
+The function reads `VAT_RATE` but never changes it, so there is no confusion.
+
+## Python's own names
+
+Python has some names that are always available: `print`, `len`, `sum`, `max`, `min`, `list`, `str`, `input` and many more. They are called **built-in** names. You can create a variable with the same name, but then it **hides** the built-in one, and you lose it:
 
 ```python run error
-count = 0
-
-def increment():
-    count = count + 1   # count is local here, and has no value yet
-    return count
-
-increment()
+scores = [72, 45, 90]
+sum = 0
+for s in scores:
+    sum += s
+print(sum)
+print(sum(scores))
 ```
 
-Because `count` is assigned inside `increment`, Python treats every `count` in that function as local, including the one on the right-hand side, which has no value yet.
+The first `print` works. The second gives `TypeError: 'int' object is not callable`: `sum` is now the number 207, not the function, and you cannot call a number. This is an easy mistake to make, because `sum`, `max`, `list` and `str` sound like good variable names. Use names like `total`, `biggest`, `items` and `text` instead.
 
-There is a `global` statement that makes the assignment change the global instead. It works, but avoid it: when functions secretly change globals, you cannot understand one part of a program without reading all of it.
+## How Python finds a name
 
-## The better design: in through parameters, out through return
+When Python meets a name, it looks for it in this order, and stops at the first place it finds it:
 
-Instead of reaching outside, pass what a function needs in, and return what it produces:
+1. **Local**: the variables of the function that is running.
+2. **Global**: the variables of the whole program.
+3. **Built-in**: Python's own names, like `print` and `len`.
 
-```python run
-def increment(count):
-    return count + 1
+So a local variable hides a global one with the same name, and either of them hides a built-in. If the name is in none of these places, you get a `NameError`.
 
-count = 0
-count = increment(count)
-count = increment(count)
-print(count)
-```
+## Common mistakes
 
-A function like this depends only on its arguments, so you can test it, reuse it and reason about it on its own. This is the single most valuable habit in this module.
+**Expecting a function to change a global by assigning to it.** It creates a local instead. Return the new value and assign it in the caller.
 
-## Mutable arguments
+**`+=` on a global inside a function.** This gives an `UnboundLocalError`. Pass the value in as a parameter and return the result.
 
-Passing a list into a function gives the function the **same list**, not a copy (remember the labels on a box). Changes made inside are visible outside:
+**Using `global` to share data between functions.** It works, but it makes the program hard to follow and to test. Use parameters and return values.
 
-```python run
-def add_bonus(scores):
-    for i in range(len(scores)):
-        scores[i] += 5
+**Naming a variable `sum`, `max`, `list`, `str` or `input`.** It hides Python's function with the same name.
 
-team = [70, 82, 64]
-add_bonus(team)
-print(team)
-```
-
-Sometimes that is exactly what you want. If not, work on a copy or build a new list and return it. Either way, say in the docstring which one the function does.
+## Your turn
 
 ```exercise
 title: No more globals
 prompt: |
-  This shopping-basket code works, but `add_to_total` changes a global variable. Rewrite `add_to_total(total, price)` so that it takes the current total as a parameter and **returns** the new total, without using `global`. Then update the calls so that the program still prints `Total: 7.5`.
+  This program keeps a player's score in a global variable, changed by a function with `global`. Rewrite `add_points` as a **pure function**: `add_points(score, points)` returns the new score, and does not use `global`. Then use it so the program still prints `Score: 35`.
 starter: |
-  total = 0
+  score = 0
 
-  def add_to_total(price):
-      global total
-      total = total + price
+  def add_points(points):
+      global score
+      score += points
 
-  add_to_total(2.5)
-  add_to_total(5)
-  print(f"Total: {total}")
+  add_points(10)
+  add_points(25)
+  print(f"Score: {score}")
 solution: |
-  def add_to_total(total, price):
-      return total + price
+  def add_points(score, points):
+      """Return the score with points added."""
+      return score + points
 
-  total = 0
-  total = add_to_total(total, 2.5)
-  total = add_to_total(total, 5)
-  print(f"Total: {total}")
+  score = 0
+  score = add_points(score, 10)
+  score = add_points(score, 25)
+  print(f"Score: {score}")
 tests: |
-  check("global" not in source, "Remove the global statement.")
-  check(add_to_total(10, 2.5) == 12.5, "add_to_total(10, 2.5) should return 12.5.")
-  check(add_to_total(0, 0) == 0, "add_to_total(0, 0) should return 0.")
-  check(output.strip() == "Total: 7.5", "The program should still print Total: 7.5")
+  check("global" not in source, "Do not use global: pass the score in and return the new score.")
+  check(add_points(10, 5) == 15 and add_points(0, 0) == 0, "add_points(10, 5) should return 15.")
+  check(output_lines == ["Score: 35"], "The program should print: Score: 35")
 hints:
-  - "The new definition starts `def add_to_total(total, price):` and returns `total + price`."
-  - "Each call becomes `total = add_to_total(total, ...)`."
+  - "def add_points(score, points): return score + points"
+  - "Store each result: score = add_points(score, 10)"
+```
+
+```exercise
+title: Fix the vowel counter
+prompt: |
+  This function should return the number of vowels in a word, but it stops with an `UnboundLocalError`. Fix it, so that it uses a **local** counter and works for every call. The program should print `3` and then `2`.
+starter: |
+  count = 0
+
+  def count_vowels(text):
+      """Return the number of vowels in text."""
+      for ch in text:
+          if ch in "aeiou":
+              count += 1
+      return count
+
+  print(count_vowels("banana"))
+  print(count_vowels("apple"))
+solution: |
+  def count_vowels(text):
+      """Return the number of vowels in text."""
+      count = 0
+      for ch in text:
+          if ch in "aeiou":
+              count += 1
+      return count
+
+  print(count_vowels("banana"))
+  print(count_vowels("apple"))
+tests: |
+  check(count_vowels("banana") == 3 and count_vowels("apple") == 2 and count_vowels("rhythm") == 0, "count_vowels should return 3 for banana, 2 for apple and 0 for rhythm.")
+  check(count_vowels("banana") == 3, "Calling the function again should give the same answer: the counter must start at 0 in every call.")
+  check("global" not in source, "Do not use global: start the counter inside the function.")
+  check(output_lines == ["3", "2"], "The program should print 3 and then 2.")
+hints:
+  - "count += 1 makes count local, but the local count has no value yet."
+  - "Start the counter inside the function: count = 0 as its first line."
 ```
 
 ```exercise
 title: Discount without side effects
 prompt: |
-  Write `discounted(prices, percent)` that **returns a new list** with every price reduced by `percent` per cent and rounded to 2 decimals, and does **not** change the list passed in.
+  `apply_discount` changes the global list of prices, so after one call the original prices are lost. Rewrite it as a pure function: `apply_discount(prices, percent)` **returns a new list** with every price reduced by `percent` percent and rounded to 2 decimals, and leaves the list it is given unchanged.
 
-  `discounted([10, 20, 5.5], 10)` returns `[9.0, 18.0, 4.95]`.
+  The program should print the new prices and then the original ones:
+
+  `[8.0, 4.5, 2.4]` and `[10.0, 5.625, 3.0]`
 starter: |
-  def discounted(prices, percent):
+  prices = [10.0, 5.625, 3.0]
+
+  def apply_discount(percent):
       for i in range(len(prices)):
-          prices[i] = prices[i] * (1 - percent / 100)
-      return prices
+          prices[i] = round(prices[i] * (1 - percent / 100), 2)
+
+  apply_discount(20)
+  print(prices)
 solution: |
-  def discounted(prices, percent):
+  def apply_discount(prices, percent):
+      """Return a new list of prices reduced by percent percent."""
       return [round(p * (1 - percent / 100), 2) for p in prices]
+
+  prices = [10.0, 5.625, 3.0]
+  sale = apply_discount(prices, 20)
+  print(sale)
+  print(prices)
 tests: |
-  original = [10, 20, 5.5]
-  result = discounted(original, 10)
-  check(result == [9.0, 18.0, 4.95], "discounted([10, 20, 5.5], 10) should return [9.0, 18.0, 4.95].")
-  check(original == [10, 20, 5.5], "The list passed in must not change.")
-  check(result is not original, "Return a new list rather than the one passed in.")
-  check(discounted([], 50) == [], "An empty list should give an empty list.")
+  original = [10.0, 5.625, 3.0]
+  result = apply_discount(original, 20)
+  check(result == [8.0, 4.5, 2.4], "apply_discount([10.0, 5.625, 3.0], 20) should return [8.0, 4.5, 2.4].")
+  check(original == [10.0, 5.625, 3.0], "apply_discount must not change the list it is given.")
+  check(apply_discount([100], 50) == [50.0], "apply_discount([100], 50) should return [50.0].")
+  check(output_lines == ["[8.0, 4.5, 2.4]", "[10.0, 5.625, 3.0]"], "Print the new prices, then the original prices.")
 hints:
-  - "Build a new list, for example with a comprehension."
-  - "`[round(p * (1 - percent / 100), 2) for p in prices]`"
+  - "Take the list as a parameter, and build a new list instead of changing items."
+  - "A comprehension works well: [round(p * (1 - percent / 100), 2) for p in prices]"
+```
+
+```exercise
+title: Do not hide sum
+prompt: |
+  This program should print the total of the scores, the range (biggest minus smallest) and the average: `207`, `45` and `69.0`. It crashes on the last line. Find out why, and fix it by **renaming** a variable.
+starter: |
+  scores = [72, 45, 90]
+  sum = 0
+  for s in scores:
+      sum += s
+  print(sum)
+  print(max(scores) - min(scores))
+  print(sum(scores) / len(scores))
+solution: |
+  scores = [72, 45, 90]
+  total = 0
+  for s in scores:
+      total += s
+  print(total)
+  print(max(scores) - min(scores))
+  print(sum(scores) / len(scores))
+tests: |
+  check(output_lines == ["207", "45", "69.0"], "The program should print 207, 45 and 69.0.")
+  check("sum =" not in source.replace("sum=", "sum ="), "Do not use sum as a variable name: it hides Python's sum function.")
+hints:
+  - "The error says an int is not callable. Which name was turned into a number?"
+  - "Rename the variable sum to total everywhere it is used as a variable."
 ```
 
 ```quiz
-- q: "What happens when you print a variable that was created only inside a function?"
+- q: "Which error does this raise? `total = 0`, then `def add(n): total += n`, then `add(1)`"
   options:
-    - "It prints the last value it had"
-    - "A NameError, because the variable is local to the function"
-    - "It prints None"
+    - "NameError"
+    - "UnboundLocalError"
+    - "TypeError"
+    - "None: total becomes 1"
   answer: 1
-  explain: "Local variables exist only while the function runs and cannot be seen outside it."
-- q: "Why does assigning to `count` inside a function cause an error when the function also reads `count` first?"
+  explain: "total is assigned in the function, so Python treats it as local, and it is read before it has a value."
+- q: "`x = 5`, then `def f(): x = 10`, then `f()`, then `print(x)`. What is printed?"
   options:
-    - "Because the assignment makes count local for the whole function, and it has no value yet when it is read"
-    - "Because count is a reserved word"
-    - "Because functions cannot use numbers"
+    - "`5`"
+    - "`10`"
+    - "An error"
   answer: 0
-  explain: "That is the UnboundLocalError. Pass the value in as a parameter instead."
-- q: "A function receives a list and appends to it. Does the caller see the change?"
+  explain: "x = 10 inside f creates a new local x. The global x is not changed."
+- q: "What is a pure function?"
   options:
-    - "Yes, it is the same list"
-    - "No, functions get a copy"
+    - "A function that only depends on its arguments and does not change anything outside itself"
+    - "A function without parameters"
+    - "A function that uses global"
   answer: 0
-  explain: "The function gets the same list object, so changes inside are visible outside."
+  explain: "Everything comes in through parameters and goes out through return. That makes it easy to understand and test."
+- q: "Why does `sum = 0` cause trouble later?"
+  options:
+    - "0 is not a valid value"
+    - "It hides Python's built-in sum function"
+    - "sum is a keyword"
+  answer: 1
+  explain: "After sum = 0, the name sum means the number, so sum(scores) tries to call a number: TypeError."
+- q: "In which order does Python look for a name?"
+  options:
+    - "Built-in, global, local"
+    - "Local, global, built-in"
+    - "Global, local, built-in"
+  answer: 1
+  explain: "The innermost place first: the function's own variables, then the program's, then Python's built-in names."
 ```
 
 ## Key ideas
 
-- Names assigned inside a function are local to it; parameters are local too.
-- Functions can read globals, but assigning to a name makes it local for the whole function.
-- Avoid `global`: pass values in as parameters and send results out with `return`.
-- A list passed to a function is shared, not copied: document whether you change it.
+- **Scope** is the part of a program where a name can be used.
+- Variables inside a function (and its parameters) are **local**; variables at the top level are **global**.
+- A function can **read** a global, but **assigning** to that name inside the function creates a new local.
+- `+=` on a global inside a function gives an **UnboundLocalError**.
+- Avoid `global`. Pass values in as parameters and return results: that makes **pure functions**, easy to read and test.
+- Constants in CAPITALS are fine to read from functions.
+- Do not use built-in names like `sum`, `max`, `list` or `str` for your variables.
+
+## New words
+
+- **Scope**: the part of a program where a name can be seen and used.
+- **Global variable**: a variable created at the top level of a program.
+- **Shadowing**: a local name hiding a global or built-in name with the same spelling.
+- **UnboundLocalError**: the error when a local variable is read before it has been given a value.
+- **Pure function**: a function whose result depends only on its arguments, and which changes nothing outside itself.
+- **Built-in name**: a name Python always provides, like `print`, `len` or `sum`.

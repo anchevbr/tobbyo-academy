@@ -161,14 +161,14 @@ test('program input: each line of the box answers one input() call, and an empty
 
 test('a multi-function checkpoint is graded in the browser, with its own XP value', async () => {
   const { page, errors, close } = await lesson('/python-ai/m06/checkpoint-gradebook/');
-  const ex = page.locator('[data-exercise]').first();
+  const ex = page.locator('[data-exercise]').last(); // the checkpoint comes after the warm-ups
   const solution = await ex.locator('[data-exercise-data]').evaluate((el) => JSON.parse(el.textContent ?? '{}').solution as string);
   await ex.locator('[data-check]').click();
-  await page.waitForFunction(() => document.querySelector('[data-exercise] [data-result]')?.classList.contains('is-fail'));
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-exercise]')].at(-1)?.querySelector('[data-result]')?.classList.contains('is-fail'));
   assert.match(await ex.locator('[data-result]').innerText(), /parse_line/, 'the first failing check names the function');
   await ex.locator('[data-input]').fill(solution);
   await ex.locator('[data-check]').click();
-  await page.waitForFunction(() => document.querySelector('[data-exercise] [data-result]')?.classList.contains('is-pass'), null, { timeout: 20000 });
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-exercise]')].at(-1)?.querySelector('[data-result]')?.classList.contains('is-pass'), null, { timeout: 20000 });
   assert.match(await ex.locator('[data-result]').innerText(), /\+80 XP/);
   assert.deepEqual(errors, []);
   await close();

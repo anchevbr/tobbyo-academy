@@ -2,26 +2,156 @@
 title: "Checkpoint: sensor data"
 status: published
 packages: [numpy]
-description: "Module 13 checkpoint: load a week of readings from three temperature sensors, clean invalid values, find the faulty sensor, and summarise the week with vectorised NumPy."
+description: "Module 13 checkpoint: load a week of readings from three temperature sensors, clean the impossible values, find the faulty sensor, and summarise the week with vectorised NumPy."
 objectives:
   - "Load a CSV file into a NumPy array, with missing values as NaN"
-  - "Clean data with masks and summarise it with nan-aware functions"
-  - "Use reshape and axis aggregations to move between hours, days and sensors"
+  - "Clean data with masks, and summarise it with nan-aware functions"
+  - "Use a three-dimensional shape to move between hours, days and sensors"
+  - "Answer real questions about data without a single loop"
 ---
-Three temperature sensors on the roof of Café Kiln's bakery report every hour. After a week, someone suspects one of them is faulty. Your job: load the data, clean it, find the culprit and summarise the week, all without a single Python loop over the readings.
+A school has put three temperature sensors on its roof, called `s1`, `s2` and `s3`. They measure the temperature every hour, day and night. After one week, the science teacher thinks one of the sensors is faulty: its numbers look odd. Your job is to be the data detective. Load the readings, clean out the impossible values, find the faulty sensor, and summarise the week, all with NumPy and without a single loop over the readings.
 
-The file `sensors.csv` has a header and 168 rows (7 days × 24 hours): a timestamp, then one column per sensor. Missing readings are empty fields, the faulty sensor sometimes writes the error code `-999.0`, and there are a few impossible spikes.
+## The data
 
-NumPy reads such files directly. `np.genfromtxt` turns empty fields into `nan`:
+The file `sensors.csv` has a header line and then 168 rows: 7 days × 24 hours. Each row has a timestamp and one reading per sensor:
 
-```python
+```text
+timestamp,s1,s2,s3
+2026-11-23T00:00,8.4,8.7,9.0
+2026-11-23T01:00,7.9,8.7,7.3
+...
+2026-11-23T13:00,18.2,18.7,-999.0
+...
+2026-11-24T06:00,,9.9,9.0
+```
+
+Three kinds of problems are hiding in it:
+
+- **Empty fields**: a reading that never arrived (`,,`).
+- **Error codes**: when a sensor fails, it writes `-999.0`. That is not a temperature, it is a sensor saying "I am broken".
+- **Impossible spikes**: a few readings such as `88.5` °C. The school roof is not that hot!
+
+Your rule for "impossible": anything below −40 °C or above 60 °C. Those values become `np.nan`, so they are treated as missing, not as real temperatures.
+
+## Loading a CSV file with NumPy
+
+In Module 8 you read CSV files with the `csv` module, row by row. NumPy can load a whole file of numbers in one line, with `np.genfromtxt`. It turns empty fields into `nan` automatically:
+
+```text
 data = np.genfromtxt("sensors.csv", delimiter=",", skip_header=1, usecols=(1, 2, 3))
 stamps = np.genfromtxt("sensors.csv", delimiter=",", skip_header=1, usecols=0, dtype=str)
 ```
 
-Because the rows are hourly and complete, `data.reshape(7, 24, 3)` arranges them as days × hours × sensors.
+- `delimiter=","` says the values are separated by commas.
+- `skip_header=1` skips the first line, the column names.
+- `usecols=(1, 2, 3)` takes only columns 1, 2 and 3: the three sensors, as floats.
+- The second line loads column 0, the timestamps, as text (`dtype=str`).
+
+## Days, hours and sensors
+
+`data` has shape (168, 3): 168 hours, 3 sensors. But the questions are about **days**. Because the rows are in order, hour after hour, with exactly 24 per day, we can reshape:
+
+```text
+data.reshape(7, 24, 3)
+```
+
+Think of a notebook with **7 pages**, one per day. Each page is a table with **24 rows** (the hours) and **3 columns** (the sensors). Now "the average of each sensor on each day" means squashing the 24 hours on every page into one number: the mean along **axis 1**, the hours. The result has shape (7, 3): one row per day, one column per sensor.
+
+| Shape | Axis 0 | Axis 1 | Axis 2 |
+|---|---|---|---|
+| (7, 24, 3) | days | hours | sensors |
+
+The axis you name disappears, as always: `axis=1` removes the hours and leaves days × sensors.
+
+## Warm-up 1: load and clean
+
+```exercise
+title: Load and clean a small file
+prompt: |
+  `mini.csv` holds four hours of readings from two sensors. Load the two sensor columns with `np.genfromtxt`, then:
+
+  - `data`: a `(4, 2)` float array, with every value below −40 or above 60 replaced by `np.nan`;
+  - `missing`: the number of NaN values per sensor (an array of 2 counts);
+  - `means`: the mean of each sensor, ignoring NaN, rounded to 2 decimals.
+
+  Print `missing` and `means`: `[1 1]` then `[7.93 8.13]`
+files:
+  mini.csv: |
+    timestamp,s1,s2
+    2026-11-23T00:00,8.4,8.7
+    2026-11-23T01:00,,8.5
+    2026-11-23T02:00,7.9,-999.0
+    2026-11-23T03:00,7.5,7.2
+starter: |
+  import numpy as np
+solution: |
+  import numpy as np
+
+  data = np.genfromtxt("mini.csv", delimiter=",", skip_header=1, usecols=(1, 2))
+  data[(data < -40) | (data > 60)] = np.nan
+  missing = np.isnan(data).sum(axis=0)
+  means = np.round(np.nanmean(data, axis=0), 2)
+  print(missing)
+  print(means)
+tests: |
+  import numpy as np
+  check(defined("data") and isinstance(data, np.ndarray) and data.shape == (4, 2), "data should be a (4, 2) array: load columns 1 and 2.")
+  check(np.isnan(data[1, 0]) and np.isnan(data[2, 1]) and np.isnan(data).sum() == 2, "data should have NaN for the empty field and for -999.0, and nowhere else.")
+  check(defined("missing") and list(np.asarray(missing)) == [1, 1], "missing should be [1, 1].")
+  check(defined("means") and np.allclose(means, [7.93, 8.13]), "means should be [7.93, 8.13].")
+  check(output_lines == ["[1 1]", "[7.93 8.13]"], "Print missing, then means.")
+  check("for " not in source, "Use array operations, not loops.")
+hints:
+  - "np.genfromtxt(\"mini.csv\", delimiter=\",\", skip_header=1, usecols=(1, 2)) loads the two sensors; the empty field becomes nan."
+  - "data[(data < -40) | (data > 60)] = np.nan marks the impossible values."
+  - "np.isnan(data).sum(axis=0) counts per column; np.nanmean(data, axis=0) averages per column, skipping NaN."
+```
+
+## Warm-up 2: from hours to days
+
+```exercise
+title: From hours to days
+prompt: |
+  `readings` holds 2 days × 4 readings a day × 2 sensors, in order: shape `(8, 2)`. One reading is missing (NaN). Without loops:
+
+  - `by_day`: `readings` reshaped to `(2, 4, 2)`: days, readings, sensors;
+  - `daily`: the mean of each sensor on each day, ignoring NaN, shape `(2, 2)`;
+  - `warmest_day`: the position (0 or 1) of the day whose mean over both sensors' daily means is highest.
+
+  Print `daily`.
+starter: |
+  import numpy as np
+
+  readings = np.array([
+      [10.0, 11.0], [14.0, 15.0], [18.0, np.nan], [12.0, 13.0],
+      [12.0, 12.0], [16.0, 17.0], [20.0, 21.0], [14.0, 14.0],
+  ])
+solution: |
+  import numpy as np
+
+  readings = np.array([
+      [10.0, 11.0], [14.0, 15.0], [18.0, np.nan], [12.0, 13.0],
+      [12.0, 12.0], [16.0, 17.0], [20.0, 21.0], [14.0, 14.0],
+  ])
+  by_day = readings.reshape(2, 4, 2)
+  daily = np.nanmean(by_day, axis=1)
+  warmest_day = int(daily.mean(axis=1).argmax())
+  print(daily)
+tests: |
+  import numpy as np
+  check(defined("by_day") and np.shape(by_day) == (2, 4, 2), "by_day should have shape (2, 4, 2).")
+  check(defined("daily") and np.shape(daily) == (2, 2) and np.allclose(daily, [[13.5, 13.0], [15.5, 16.0]]), "daily should be [[13.5, 13.0], [15.5, 16.0]]: the mean over the readings (axis 1), skipping NaN.")
+  check(defined("warmest_day") and warmest_day == 1, "The second day (position 1) is the warmest.")
+  check("for " not in source, "Use reshape and nanmean, not loops.")
+hints:
+  - "by_day = readings.reshape(2, 4, 2)"
+  - "np.nanmean(by_day, axis=1) squashes the 4 readings of each day."
+  - "daily.mean(axis=1) gives one number per day; .argmax() picks the warmest."
+```
 
 ## The analysis
+
+Now the real file. Work step by step, printing as you go, and check each step against what you expect before moving on.
 
 ````exercise
 title: Find the faulty sensor
@@ -263,23 +393,54 @@ hints:
   - "The first timestamp of day d is `stamps[d * 24]`; its first 10 characters are the date."
 ````
 
+## Check your work
+
+Your program should find that **s3** is the faulty sensor, with 17 invalid readings: error codes and impossible spikes, mostly. Look back at the data and you will see why the teacher was suspicious.
+
+Then ask yourself a few detective questions:
+
+- Why did we mark bad readings as NaN instead of deleting the rows? Because deleting a row would also throw away the **good** readings from the other two sensors at that hour, and the reshape to (7, 24, 3) would no longer work.
+- Why NaN and not 0? Because 0 °C is a real temperature, and it would pull every average down.
+- Is "the warmest day" a fair summary? Each daily mean averages day **and** night. A day with a warm afternoon and a cold night might have a lower mean than a mild day and a mild night. Statistics always summarise, and every summary leaves something out.
+
 ```quiz
 - q: "Why reshape the readings to (7, 24, 3)?"
   options:
     - "To save memory"
-    - "So that days, hours and sensors are separate axes, and daily means are one aggregation over axis 1"
-    - "Because genfromtxt requires it"
+    - "So that days, hours and sensors are separate axes, and each day's mean is one nanmean over axis 1"
+    - "Because genfromtxt needs it"
   answer: 1
-  explain: "Choosing the right shape turns 'per day, per sensor' into a single nanmean."
-- q: "Why replace invalid values with NaN rather than 0?"
+  explain: "The right shape turns 'per day, per sensor' into one call: np.nanmean(..., axis=1)."
+- q: "Why replace impossible values with NaN instead of 0?"
   options:
     - "NaN is faster"
-    - "Zero is a real temperature and would distort the averages; NaN marks the value as missing"
+    - "Zero is a real temperature and would spoil the averages; NaN marks the value as missing"
     - "NumPy cannot store 0"
   answer: 1
-  explain: "Missing must stay distinguishable from a real value; nan-aware functions then ignore it."
+  explain: "Missing must stay different from a real value. The nan-aware functions then skip it."
+- q: "What does `np.genfromtxt` do with an empty field in a CSV file of numbers?"
+  options:
+    - "It stops with an error"
+    - "It puts nan there"
+    - "It puts 0 there"
+  answer: 1
+  explain: "Empty fields become nan, so missing readings are marked as missing automatically."
+- q: "An array has shape (7, 24, 3). What is the shape of `np.nanmean(a, axis=1)`?"
+  options:
+    - "`(7, 3)`"
+    - "`(24, 3)`"
+    - "`(7, 24)`"
+  answer: 0
+  explain: "The axis you name disappears: axis 1, the hours, goes, leaving 7 days × 3 sensors."
+- q: "Why count NaN values per sensor to find the faulty one?"
+  options:
+    - "Because a faulty sensor produces more missing or impossible readings than the others"
+    - "Because NaN means the sensor is too hot"
+    - "Because the faulty sensor always has the highest mean"
+  answer: 0
+  explain: "After cleaning, every error code and impossible spike is a NaN, so the counts show which sensor misbehaves most."
 ```
 
 ## Module complete
 
-You can now hold data in arrays and analyse it with vectorised operations, masks, reshaping and statistics. Next, you will work through the full journey of a dataset: loading, cleaning, exploring and presenting it honestly.
+You can now hold data in NumPy arrays and question it with vectorised maths, slices, masks, reshaping and statistics, even pictures. Next, in Module 14, you will follow a whole dataset on its journey: loading it, cleaning it, exploring it, and presenting what you find honestly.

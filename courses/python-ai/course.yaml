@@ -195,13 +195,14 @@ parts:
     modules:
       - id: m13
         title: Numerical Python with NumPy
-        summary: "Arrays, vectorised maths, masks and statistics: the foundation of almost all data science in Python."
+        summary: "Arrays, vectorised maths, masks, pictures as grids of numbers, and statistics: the foundation of almost all data science in Python."
         lessons:
-          - { id: arrays, title: "NumPy arrays", minutes: 35 }
-          - { id: vectorised-maths, title: "Vectorised maths", minutes: 30 }
-          - { id: indexing-and-masks, title: "Indexing, slicing and masks", minutes: 30 }
-          - { id: statistics, title: "Statistics with NumPy", minutes: 30 }
-          - { id: checkpoint-sensor-data, title: "Checkpoint: sensor data", minutes: 35 }
+          - { id: arrays, title: "NumPy arrays", minutes: 40 }
+          - { id: vectorised-maths, title: "Vectorised maths", minutes: 40 }
+          - { id: indexing-and-masks, title: "Indexing, slicing and masks", minutes: 40 }
+          - { id: images-as-arrays, title: "Pictures as arrays", minutes: 35 }
+          - { id: statistics, title: "Statistics with NumPy", minutes: 40 }
+          - { id: checkpoint-sensor-data, title: "Checkpoint: sensor data", minutes: 50 }
       - id: m14
         title: Working with data
         summary: "Load, clean, explore and summarise real-looking datasets, and present what you find honestly."

@@ -3,6 +3,23 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.15.0 · 2026-11-30
+
+Module 13, *Numerical Python with NumPy*, rewritten in the same style: the first module of Part 3.
+
+- **Everyday pictures**: an egg box for arrays, a teacher speaking to the whole class for vectorised maths, squashing
+  clay for `axis`, a shopping receipt for the dot product, a stencil for masks, a window and a photocopy for views
+  and copies, sharing sweets for the mean, lining up by height for the median, a rich friend for outliers.
+- Broadcasting gets a shape table and the rule from the right; matrix multiplication is built up from the receipt;
+  the standard deviation is worked out by hand in five steps; percentiles, histograms, z-scores, correlation (and
+  why it is not causation) and seeded random simulations are explained with small, checkable numbers.
+- **New lesson**: *Pictures as arrays* (pixels, greyscale and `uint8`, drawing with slices, mirror, crop, rotate,
+  negative, safe brightening without wrap-around, thresholds, colour channels, flattening for machine learning).
+- **More practice**: 9 → 24 exercises and 14 → 35 quiz questions. The sensor checkpoint (now on a school roof)
+  explains `genfromtxt` and the (days, hours, sensors) shape, and adds two warm-ups. Module 13 is now 6 lessons,
+  about 4 h 5 min (was 2 h 40 min); 6,000 → 18,800 words.
+- Lesson quizzes no longer repeat code from the private exam bank word for word.
+
 ## 1.14.1 · 2026-11-30
 
 Why learning to code still matters when AI can write code.

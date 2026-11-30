@@ -144,14 +144,15 @@ parts:
           - { id: checkpoint-log-analyser, title: "Checkpoint: log analyser", minutes: 45 }
       - id: m09
         title: The standard library
-        summary: "Use the modules that come with Python: math, random, dates and times, collections, itertools and functools."
+        summary: "Use the ready-made modules that come with Python: maths and chance, statistics, dates and times, counting tools, and combinations."
         lessons:
-          - { id: modules-and-imports, title: "Modules and imports", minutes: 25 }
-          - { id: math-and-random, title: "math and random", minutes: 30 }
+          - { id: modules-and-imports, title: "Modules and imports", minutes: 35 }
+          - { id: math-and-random, title: "math and random", minutes: 35 }
+          - { id: statistics-module, title: "Averages and spread: statistics", minutes: 35 }
           - { id: dates-and-times, title: "Dates and times", minutes: 35 }
           - { id: collections-module, title: "Counter, defaultdict and deque", minutes: 35 }
-          - { id: itertools-and-functools, title: "itertools and functools", minutes: 30 }
-          - { id: checkpoint-scheduler, title: "Checkpoint: meeting scheduler", minutes: 35 }
+          - { id: itertools-and-functools, title: "itertools and functools", minutes: 35 }
+          - { id: checkpoint-scheduler, title: "Checkpoint: meeting scheduler", minutes: 45 }
       - id: m10
         title: Object-oriented programming
         summary: "Model the world with classes: objects, methods, special methods, inheritance, composition and data classes."

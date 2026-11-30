@@ -1,19 +1,92 @@
 ---
 title: "Checkpoint: meeting scheduler"
 status: published
-description: "Module 9 checkpoint: read everyone's busy times from JSON, merge overlapping intervals with datetime, and find the free slots where a meeting fits."
+description: "Module 9 checkpoint: read everyone's busy times from JSON, merge the overlapping ones with datetime, and find the free times when a meeting fits."
 objectives:
-  - "Model times as datetimes and durations as timedeltas"
+  - "Store times as datetimes and lengths of time as timedeltas"
   - "Merge overlapping intervals, a classic algorithm"
   - "Combine json, datetime and sorting into a small, useful tool"
 ---
-Finding a time when everyone is free is a problem every calendar app solves. Under the surface it is a neat algorithm: put everybody's busy periods together, **merge** the ones that overlap, and the gaps between them are the times when everyone is free.
+Three friends, Nina, Max and Ken, want to meet for a project, but they are all busy at different times. When is everybody free? Every calendar app in the world solves this problem, and in this checkpoint, you will solve it too.
 
-Merging works like this. Sort the intervals by start time. Walk through them, keeping a "current" block. If the next interval starts before (or exactly when) the current block ends, they overlap or touch: extend the block. Otherwise the block is finished, and the next interval starts a new one.
+This checkpoint uses Module 9 (`datetime` and `timedelta`, imports) together with JSON from Module 8, sorting and tuples from Module 5, and functions from Module 6.
+
+## The idea
+
+Put **everybody's** busy times together in one list. It does not matter who is busy: if anyone is busy, the meeting cannot happen then. Then **merge** the busy times that overlap into bigger blocks. The **gaps** between the blocks are the times when everyone is free.
+
+An **interval** is a stretch of time with a start and an end, like 09:00 to 10:00. Two intervals **overlap** when they share some time, like 09:00 to 10:00 and 09:30 to 10:30. They **touch** when one ends exactly when the next begins, like 11:30 to 12:00 and 12:00 to 12:45: there is no free time between them, so for a meeting, they count as one block too.
 
 ```text
-busy:    09:00–10:00   09:30–10:30   11:30–12:00   12:00–12:45
-merged:  09:00────────────────10:30   11:30───────────────12:45
+busy:    09:00-10:00   09:30-10:30   11:30-12:00   12:00-12:45
+merged:  09:00-------------10:30     11:30--------------12:45
+free:                 10:30-11:30
+```
+
+## Merging, step by step
+
+Merging is a famous little **algorithm** (a step-by-step method). Here it is in plain words:
+
+1. **Sort** the intervals by their start time.
+2. Go through them one by one, keeping a list of merged blocks.
+3. If the next interval starts **before or exactly when** the last block ends, it overlaps or touches that block: **extend** the block, so it ends at whichever end is later.
+4. Otherwise, there is a gap: the next interval **starts a new block**.
+
+Let us follow it with the four busy times above, already sorted:
+
+| Interval | Last block so far | Starts before the block ends? | Merged blocks after |
+|---|---|---|---|
+| 09:00-10:00 | none | (first one) | 09:00-10:00 |
+| 09:30-10:30 | 09:00-10:00 | yes, 09:30 ≤ 10:00 | 09:00-10:30 |
+| 11:30-12:00 | 09:00-10:30 | no, 11:30 > 10:30 | 09:00-10:30, 11:30-12:00 |
+| 12:00-12:45 | 11:30-12:00 | yes, 12:00 ≤ 12:00 | 09:00-10:30, 11:30-12:45 |
+
+Why sort first? Because then, any interval that overlaps a block comes **right after** it, so one pass from left to right finds every overlap.
+
+## Finding the gaps
+
+Once the busy blocks are merged, the free times are the gaps between them, inside the working day. Walk through the blocks with a **cursor**: a time that marks "free from here". It starts at the beginning of the working day.
+
+- If the next block starts **after** the cursor, the time from the cursor to the block's start is free.
+- Then move the cursor to the end of the block (if that is later).
+- After the last block, the time from the cursor to the end of the working day is free too.
+
+Keep only the gaps that are long enough for the meeting. Remember from the dates lesson: the length of a gap is `end - start`, a timedelta, and `.total_seconds() / 60` turns it into minutes.
+
+## Warm-up: merge some intervals
+
+To practise the algorithm before adding dates and times, here it is with plain numbers, as hours of the day.
+
+```exercise
+title: Merge number intervals
+prompt: |
+  Write `merge(intervals)`. It takes a list of `(start, end)` pairs of numbers, in any order, and returns a new list, sorted by start, in which overlapping **or touching** intervals are combined.
+
+  - `merge([(9, 10), (13, 14), (9.5, 10.5)])` → `[(9, 10.5), (13, 14)]`
+  - `merge([(11, 12), (12, 13)])` → `[(11, 13)]`
+starter: |
+  def merge(intervals):
+      pass
+solution: |
+  def merge(intervals):
+      """Combine overlapping or touching (start, end) intervals into a sorted list."""
+      merged = []
+      for start, end in sorted(intervals):
+          if merged and start <= merged[-1][1]:
+              merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+          else:
+              merged.append((start, end))
+      return merged
+tests: |
+  check(merge([(9, 10), (13, 14), (9.5, 10.5)]) == [(9, 10.5), (13, 14)], "merge([(9, 10), (13, 14), (9.5, 10.5)]) should be [(9, 10.5), (13, 14)].")
+  check(merge([(11, 12), (12, 13)]) == [(11, 13)], "Touching intervals should be combined: [(11, 13)].")
+  check(merge([(9, 17), (10, 11)]) == [(9, 17)], "An interval inside another should disappear into it.")
+  check(merge([]) == [], "merge([]) should be [].")
+  check(merge([(5, 6), (1, 2), (3, 4)]) == [(1, 2), (3, 4), (5, 6)], "Intervals that do not overlap stay separate, sorted.")
+hints:
+  - "for start, end in sorted(intervals): goes through them by start time."
+  - "If merged is not empty and start <= merged[-1][1], replace the last block with (its start, max(its end, end))."
+  - "Otherwise append (start, end) as a new block."
 ```
 
 ## The scheduler
@@ -40,9 +113,9 @@ files:
       "date": "2026-12-03",
       "workday": ["09:00", "18:00"],
       "busy": {
-        "Eleni": [["09:00", "10:00"], ["13:00", "14:00"], ["16:30", "17:00"]],
-        "Marco": [["09:30", "10:30"], ["12:00", "12:45"]],
-        "Yuki": [["11:30", "12:00"], ["14:45", "15:30"]]
+        "Nina": [["09:00", "10:00"], ["13:00", "14:00"], ["16:30", "17:00"]],
+        "Max": [["09:30", "10:30"], ["12:00", "12:45"]],
+        "Ken": [["11:30", "12:00"], ["14:45", "15:30"]]
       }
     }
 starter: |
@@ -114,10 +187,10 @@ tests: |
   check(free_slots([], t("09:00"), t("10:00"), 60) == pairs(("09:00", "10:00")), "With nobody busy, the whole day is free.")
   check(free_slots(pairs(("09:00", "10:00")), t("09:00"), t("10:00"), 15) == [], "With the whole day busy, there are no slots.")
 hints:
-  - "merge: `for start, end in sorted(intervals):` then either extend the last merged interval (`start <= merged[-1][1]`) or append a new one."
+  - "merge: for start, end in sorted(intervals): then either extend the last merged interval (when start <= merged[-1][1]) or append a new one."
   - "free_slots: keep a cursor, starting at day_start. Each merged busy interval that starts after the cursor leaves a gap; then move the cursor to the interval's end (if that is later)."
   - "After the loop, the time from the cursor to day_end may be free too."
-  - "Format a slot with `f\"{s:%H:%M}-{e:%H:%M}\"`, and minutes with `int((e - s).total_seconds() // 60)`."
+  - "Format a slot with f\"{s:%H:%M}-{e:%H:%M}\", and the minutes with int((e - s).total_seconds() // 60)."
 ````
 
 ```quiz
@@ -127,15 +200,31 @@ hints:
     - "So that any interval that overlaps the current block comes right after it"
     - "To remove duplicates"
   answer: 1
-  explain: "After sorting by start time, one pass with a 'current block' finds every overlap."
-- q: "Should 10:00–11:00 and 11:00–12:00 be merged for scheduling?"
+  explain: "After sorting by start time, one pass with a current block finds every overlap."
+- q: "Should 10:00-11:00 and 11:00-12:00 be merged for a meeting planner?"
   options:
     - "Yes: there is no free time between them"
     - "No: they do not overlap"
   answer: 0
-  explain: "Touching intervals leave no gap, so treating them as one busy block is correct here."
+  explain: "Touching intervals leave no gap, so treating them as one busy block is right here."
+- q: "Why put everybody's busy times into one list?"
+  options:
+    - "Because if anyone is busy, the meeting cannot happen then"
+    - "To make the list longer"
+    - "Because names do not matter in Python"
+  answer: 0
+  explain: "A time is only free for the meeting if nobody at all is busy then."
+- q: "How do you get the length of a gap in minutes?"
+  options:
+    - "`end - start`"
+    - "`(end - start).total_seconds() / 60`"
+    - "`end.minute - start.minute`"
+  answer: 1
+  explain: "end - start is a timedelta; total_seconds() / 60 turns it into minutes. Subtracting only the minute parts would ignore the hours."
 ```
 
 ## Module complete
 
-You have toured the most useful parts of the standard library: modules, maths, randomness, dates, specialised collections and iteration tools. Next, you will learn to design your own types with **classes**.
+You have toured the most useful parts of the standard library: modules and imports, maths and chance, statistics, dates and times, smarter collections, and tools for counting possibilities. Remember: before writing something yourself, check whether Python already has it. It usually does.
+
+Next, you will learn to design your **own** types, with their own data and their own methods: **classes** and **objects**.

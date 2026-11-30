@@ -7,7 +7,7 @@ runs, every exam answer is confirmed). Only published lessons are built in produ
 
 | Course | Status | Lessons published | In review | Draft | Planned | Exercises | Hours |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| python-ai | published | 120 / 120 | 0 | 0 | 0 | 331 | 69 |
+| python-ai | published | 121 / 121 | 0 | 0 | 0 | 346 | 70 |
 
 ## Python and AI: from first line to neural network
 
@@ -21,7 +21,7 @@ runs, every exam answer is confirmed). Only published lessons are built in produ
 | 06 Functions | 9 / 9 | 0 | 5.4 |
 | 07 Errors, debugging and testing | 6 / 6 | 0 | 3.7 |
 | 08 Files and data formats | 6 / 6 | 0 | 3.7 |
-| 09 The standard library | 6 / 6 | 0 | 3.2 |
+| 09 The standard library | 7 / 7 | 0 | 4.3 |
 | 10 Object-oriented programming | 6 / 6 | 0 | 3.4 |
 | 11 Pythonic code | 7 / 7 | 0 | 3.3 |
 | 12 Algorithms and complexity | 6 / 6 | 0 | 3.2 |

@@ -183,7 +183,7 @@ test('exercise files are listed, created for each run, and importable as modules
   await ex.locator('[data-check]').click();
   await page.waitForFunction(() => document.querySelector('[data-exercise] [data-result]')?.classList.contains('is-pass'), null, { timeout: 20000 });
   await ex.locator('[data-run]').click();
-  await page.waitForFunction(() => /12\.40\n2\.40/.test(document.querySelector('[data-exercise] [data-output]')?.textContent ?? ''));
+  await page.waitForFunction(() => /12\.00\n2\.00/.test(document.querySelector('[data-exercise] [data-output]')?.textContent ?? ''));
   assert.deepEqual(errors, []);
   await close();
 });

@@ -3,6 +3,22 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.11.0 · 2026-11-30
+
+Module 9, *The standard library*, rewritten in the same style.
+
+- **Ready-made parts instead of bricks from scratch**: the four ways to import, exploring a module, your own
+  modules and `if __name__ == "__main__"`, packages from PyPI.
+- **More maths**: floor and ceil on the number line, circles and π (one big pizza or two small ones?), dice
+  simulations and the law of large numbers, π from random darts, combinations and permutations counted with
+  `math.comb` and `math.perm`, running totals, memoisation.
+- **New lesson**: *Averages and spread: statistics* (mean, median, mode, outliers, range, and a standard deviation
+  worked out by hand), the groundwork for data science in Part 3. Module 9 is now 7 lessons, about 4 h 15 min
+  (was 3 h 10 min).
+- **More practice**: 11 → 26 exercises and 34 quiz questions; the scheduler checkpoint explains interval merging
+  with a trace table and a warm-up. The Greek VAT rate, teams and stations are gone (`pricing.py` now uses 20%; the
+  browser test follows). 6,200 → 16,200 words.
+
 ## 1.10.0 · 2026-11-30
 
 Module 8, *Files and data formats*, rewritten in the same style.

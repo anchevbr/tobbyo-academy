@@ -2,35 +2,38 @@
 title: Bag of words and sentiment
 status: published
 packages: [numpy]
-description: Build a sentiment classifier from scratch with bag-of-words features and logistic regression, avoid leakage when building the vocabulary, read what the model learned, and see where word counts fail.
+description: Teach a computer to tell happy reviews from unhappy ones. Turn each text into word features, train logistic regression on them, read what the model learned, avoid leakage, and see where counting words fails.
 objectives:
-  - "Turn reviews into binary bag-of-words features and train a sentiment classifier"
-  - "Build the vocabulary from training data only, and evaluate on held-out reviews"
-  - "Interpret word weights, and explain the limits of bag-of-words models"
+  - "Explain sentiment analysis as a classification problem"
+  - "Turn texts into binary bag-of-words features, and train logistic regression on them"
+  - "Read a trained model's word weights to see what it learned"
+  - "Explain why bag of words misses negation and context, and how word pairs help a little"
 ---
-**Sentiment analysis** decides whether a text is positive or negative: product reviews, support tickets, survey comments. It is a classification problem, and you already have both halves of the solution: text vectors from the last lesson and logistic regression from Module 16.
+A café owner gets 500 online reviews a month. She cannot read them all, but she wants to know quickly: are people happy or not? Skim a few yourself, and you will notice that you do not need to read every word. Words like "delicious", "friendly" and "lovely" tell you a review is happy; words like "cold", "rude" and "dirty" tell you it is not.
+
+Deciding whether a text is positive or negative is called **sentiment analysis**. Shops use it for reviews, companies for support messages, and researchers for surveys. It is a **classification** problem (Module 16), and you already have both halves of the solution: texts as rows of numbers, from the last lesson, and **logistic regression**, from Module 16.
 
 ## Words as features
 
-For short texts, it is often enough to record whether each vocabulary word **appears** (1) or not (0), ignoring counts. Each word then gets a weight: positive words push the score up, negative words push it down.
+For short texts, a simple and surprisingly good choice is to record, for each vocabulary word, whether it **appears** in the text (1) or not (0), ignoring how many times. These are called **binary** features. Then logistic regression gives each word its own **weight**: happy words get positive weights, which push the score up; unhappy words get negative weights, which push it down.
 
 ```python run
 import re
 import numpy as np
 
-texts = ["great coffee and friendly staff", "cold coffee and rude staff", "friendly and quick",
+texts = ["great pizza and friendly staff", "cold pizza and rude staff", "friendly and quick",
          "slow and rude", "great cake", "stale cake", "quick friendly service", "slow cold service"]
 labels = np.array([1, 0, 1, 0, 1, 0, 1, 0])
 
-def tokens(t):
-    return [w for w in re.findall(r"[a-z']+", t.lower()) if w != "and"]
+def tokens(text):
+    return [w for w in re.findall(r"[a-z']+", text.lower()) if w != "and"]
 
 vocab = {w: i for i, w in enumerate(sorted({w for t in texts for w in tokens(t)}))}
 
 def features(docs):
     X = np.zeros((len(docs), len(vocab)))
-    for row, d in enumerate(docs):
-        for w in tokens(d):
+    for row, doc in enumerate(docs):
+        for w in tokens(doc):
             if w in vocab:
                 X[row, vocab[w]] = 1
     return X
@@ -39,32 +42,112 @@ X = features(texts)
 w, b = np.zeros(len(vocab)), 0.0
 for _ in range(300):
     p = 1 / (1 + np.exp(-(X @ w + b)))
-    w -= 1.0 * X.T @ (p - labels) / len(labels)
-    b -= 1.0 * np.mean(p - labels)
+    w = w - 1.0 * X.T @ (p - labels) / len(labels)
+    b = b - 1.0 * np.mean(p - labels)
 
 for review in ["friendly staff, great service", "rude and slow", "the cake was cold"]:
-    prob = 1 / (1 + np.exp(-(features([review]) @ w + b)))[0]
-    print(f"{review!r}: {prob:.2f} positive")
-for word, weight in sorted(zip(vocab, w), key=lambda p: p[1]):
+    probability = 1 / (1 + np.exp(-(features([review]) @ w + b)))[0]
+    print(f"{review!r}: {probability:.2f} positive")
+print()
+for word, weight in sorted(zip(vocab, w), key=lambda pair: pair[1]):
     print(f"{word:>9} {weight:+.2f}")
 ```
 
-The weights are the model's explanation of itself: "friendly" and "great" carry positive weight, "rude" and "cold" negative. Words that appear equally in both classes ("coffee", "staff") stay near zero.
+Step by step:
+
+1. Each text becomes a row of 0s and 1s, one column per vocabulary word.
+2. Logistic regression is trained exactly as in Module 16: score, sigmoid, `X.T @ (p − y) / n`, step downhill.
+3. New reviews are turned into rows **with the same vocabulary**, and the model gives the probability that they are positive.
+
+## Reading what the model learned
+
+The weights are the model's explanation of itself. "great", "friendly" and "quick" have positive weights; "rude", "cold", "slow" and "stale" have negative ones. Words that appear equally in happy and unhappy reviews, such as "pizza", "cake" and "service", stay near zero: they say nothing about the mood.
+
+This is a big advantage of simple models: you can **see** why they decide what they decide. If a sentiment model gave a big positive weight to a restaurant's name, you would know it had learned something silly from its data, and you could fix it.
 
 ## Avoiding leakage
 
-The vocabulary is part of the model, so it must be built from the **training** texts only. If test reviews contribute words to the vocabulary, information from the test set has leaked into training. At prediction time, words the model has never seen are simply ignored.
+The vocabulary is part of the model, so it must be built from the **training** texts only (Module 15). If the test reviews add words to the vocabulary, information from the test set has leaked into the model. When the model meets a word it has never seen, it simply ignores it.
 
 ## Where counting words fails
 
-Bag of words cannot see order, so it cannot see **negation**: "not good" contains "good", and "the coffee was not cold" contains "cold". It also misses sarcasm ("great, another delay") and words whose meaning depends on context. A common partial fix adds **bigrams** (pairs of neighbouring words, such as `not_cold`) as extra features. The real fix is a model that reads words in context, which is what the rest of this module builds towards.
+A bag of words cannot see the **order** of words, so it misses things any person understands at once:
 
-## The review classifier
+- **Negation**: "not good" contains "good". "The pizza was not cold" contains "cold". The model sees the happy or unhappy word, not the "not" in front of it.
+- **Sarcasm**: "Great, another hour of waiting." Contains "great"!
+- **Context**: "This film was sick!" can be praise from a teenager.
+
+A common partial fix adds **word pairs** (called **bigrams**) as extra tokens, such as `not_good` and `not_cold`. Then "not good" has its own feature, and the model can learn that it is unhappy:
+
+```python
+import re
+
+def with_pairs(text):
+    words = re.findall(r"[a-z']+", text.lower())
+    return words + [a + "_" + b for a, b in zip(words, words[1:])]
+
+print(with_pairs("The pizza was not cold"))
+```
+
+The real fix is a model that reads words **in context**, which is where the rest of this module is heading: embeddings, language models and attention.
+
+## Common mistakes
+
+**Building the vocabulary from all the data.** Build it from the training texts only.
+
+**Using a different vocabulary for new texts.** New texts must be turned into features with the training vocabulary.
+
+**Counting instead of marking presence.** For short texts, "appears or not" (1 or 0) usually works better than counts. Set `X[row, column] = 1` instead of adding.
+
+**Trusting a bag of words with negation and sarcasm.** It cannot see word order.
+
+## Your turn
+
+```exercise
+title: Present or not
+prompt: |
+  Write `features(texts, vocab)`, which returns a float array of shape `(len(texts), len(vocab))`: a 1 in a word's column if the word appears in the text (after lowercasing and finding tokens with `[a-z']+`), and 0 otherwise. A word that appears twice still gets just 1. Words not in `vocab` are ignored.
+
+  Print `features(["Great, great pizza!", "rude staff"], vocab)`.
+starter: |
+  import re
+  import numpy as np
+
+  vocab = {"cold": 0, "great": 1, "pizza": 2, "rude": 3}
+
+  def features(texts, vocab):
+      return np.zeros((len(texts), len(vocab)))
+solution: |
+  import re
+  import numpy as np
+
+  vocab = {"cold": 0, "great": 1, "pizza": 2, "rude": 3}
+
+  def features(texts, vocab):
+      X = np.zeros((len(texts), len(vocab)))
+      for row, text in enumerate(texts):
+          for token in re.findall(r"[a-z']+", text.lower()):
+              if token in vocab:
+                  X[row, vocab[token]] = 1
+      return X
+
+  print(features(["Great, great pizza!", "rude staff"], vocab))
+tests: |
+  import numpy as np
+  X = features(["Great, great pizza!", "rude staff"], vocab)
+  check(np.shape(X) == (2, 4), "The result should have one row per text and one column per vocabulary word.")
+  check(X[0].tolist() == [0, 1, 1, 0], "'Great, great pizza!' should give [0, 1, 1, 0]: 'great' is marked once, not counted twice.")
+  check(X[1].tolist() == [0, 0, 0, 1], "'rude staff' should give [0, 0, 0, 1]: 'staff' is not in the vocabulary.")
+  check(features([], vocab).shape == (0, 4), "No texts give an empty (0, 4) array.")
+hints:
+  - "Start with np.zeros((len(texts), len(vocab)))."
+  - "For each token that is in vocab, set X[row, vocab[token]] = 1."
+```
 
 ````exercise
 title: Train a sentiment classifier
 prompt: |
-  `reviews.csv` has 48 short reviews labelled 1 (positive) or 0 (negative). Write:
+  `reviews.csv` has 48 short reviews of cafés, hotels and travel, labelled 1 (positive) or 0 (negative). Write:
 
   - `tokenize(text)`: lowercase tokens matching `[a-z']+`, without `STOP_WORDS`;
   - `build_vocab(texts)`: alphabetical indexes for the distinct tokens;
@@ -197,9 +280,9 @@ hints:
 ````exercise
 title: What did it learn?
 prompt: |
-  Write `top_words(w, vocab, k)` returning two lists: the `k` words with the most **negative** weights (most negative first) and the `k` words with the most **positive** weights (most positive first).
+  Write `top_words(w, vocab, k)`, which returns two lists: the `k` words with the most **negative** weights (most negative first) and the `k` words with the most **positive** weights (most positive first).
 
-  Test it on the small model in the starter and print both lists for `k=2`:
+  Test it on the small trained model in the starter, and print both lists for `k=2`:
 
   `['rude', 'cold'] ['great', 'friendly']`
 starter: |
@@ -233,33 +316,86 @@ hints:
   - "`np.argsort(w)` lists indexes from the most negative weight to the most positive."
 ````
 
+```exercise
+title: Pairs of words
+prompt: |
+  Write `with_pairs(text)`, which returns the list of tokens (lowercased, found with `[a-z']+`) followed by every pair of neighbouring tokens joined by an underscore, such as `not_cold`.
+
+  Print `with_pairs("The pizza was not cold")`:
+
+  `['the', 'pizza', 'was', 'not', 'cold', 'the_pizza', 'pizza_was', 'was_not', 'not_cold']`
+starter: |
+  import re
+
+  def with_pairs(text):
+      return re.findall(r"[a-z']+", text.lower())
+solution: |
+  import re
+
+  def with_pairs(text):
+      words = re.findall(r"[a-z']+", text.lower())
+      return words + [a + "_" + b for a, b in zip(words, words[1:])]
+
+  print(with_pairs("The pizza was not cold"))
+tests: |
+  check(with_pairs("The pizza was not cold") == ["the", "pizza", "was", "not", "cold", "the_pizza", "pizza_was", "was_not", "not_cold"], "with_pairs should give the five words, then the four pairs.")
+  check(with_pairs("Not good!") == ["not", "good", "not_good"], "with_pairs('Not good!') should be ['not', 'good', 'not_good'].")
+  check(with_pairs("hello") == ["hello"], "A single word has no pairs.")
+  check(with_pairs("") == [], "An empty text gives an empty list.")
+hints:
+  - "First find the words, as usual."
+  - "zip(words, words[1:]) gives each pair of neighbours; join them with a + '_' + b."
+```
+
 ```quiz
+- q: "What kind of problem is sentiment analysis?"
+  options:
+    - "Regression: it predicts a number"
+    - "Classification: it predicts a category, such as positive or negative"
+    - "It is not machine learning"
+  answer: 1
+  explain: "Each text is put into a class, usually positive or negative."
 - q: "Why must the vocabulary be built from the training reviews only?"
   options:
     - "It is faster"
-    - "Using test reviews would leak information from the test set into the model"
+    - "Using the test reviews would leak information from the test set into the model"
     - "Test reviews have no words"
   answer: 1
-  explain: "The vocabulary is part of the model; test data must stay unseen."
+  explain: "The vocabulary is part of the model; the test data must stay unseen."
 - q: "Why might a bag-of-words model call \"not bad at all\" negative?"
   options:
-    - "It contains 'bad', and the model cannot see the negation in front of it"
+    - "It contains 'bad', and the model cannot see the 'not' in front of it"
     - "It is too short"
     - "It has no vocabulary"
   answer: 0
   explain: "Ignoring word order means ignoring negation, sarcasm and context."
-- q: "In a trained sentiment model, a word with a large positive weight…"
+- q: "In a trained sentiment model, a word with a large positive weight..."
   options:
     - "appears in every review"
     - "pushes reviews towards the positive class"
     - "is a stop word"
   answer: 1
-  explain: "Weights show the direction and strength of each word's influence."
+  explain: "Each weight shows the direction and strength of a word's influence."
+- q: "A word appears equally often in happy and unhappy reviews. What weight will it probably get?"
+  options:
+    - "A large positive weight"
+    - "A weight close to zero"
+    - "A large negative weight"
+  answer: 1
+  explain: "A word that does not help tell the classes apart ends up with little influence."
 ```
 
 ## Key ideas
 
-- Binary bag-of-words features + logistic regression make a solid sentiment baseline.
-- Build the vocabulary from training data only; ignore unknown words at prediction time.
-- Word weights explain the model's behaviour.
-- Word counts miss order, negation and context; bigrams help a little; contextual models help a lot.
+- **Sentiment analysis** classifies texts as positive or negative.
+- **Binary** bag-of-words features (1 if a word appears) with logistic regression make a solid, simple sentiment model.
+- Each word's **weight** shows what the model learned: positive words push up, negative words push down, neutral words stay near zero.
+- Build the vocabulary from the **training** texts only, and use it for every new text.
+- A bag of words cannot see order, so it misses negation, sarcasm and context. Word **pairs** (bigrams) help a little; models that read in context help much more.
+
+## New words
+
+- **Sentiment analysis**: deciding whether a text expresses a positive or negative feeling.
+- **Binary feature**: a feature that is 1 or 0, such as "this word appears".
+- **Negation**: words like "not" and "never" that turn a meaning around.
+- **Bigram**: a pair of neighbouring words, used as one token.

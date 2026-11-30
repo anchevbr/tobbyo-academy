@@ -3,6 +3,28 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.19.0 · 2026-11-30
+
+Module 17, *Language and modern AI*, rewritten in the same style, with a new checkpoint.
+
+- **Everyday pictures**: a secret code where every letter is a number, a bag of fridge-magnet words, a map where
+  similar words live close together, a phone keyboard guessing the next word, a library where a question is matched
+  against the labels on the shelves for attention, and a calculator you check before you trust it.
+- `ord` and `chr`, a tokeniser and vocabulary, byte-pair merging counted by hand, a sentiment classifier and what it
+  learned, cosine similarity worked out on paper, word arithmetic and semantic search, bigram probabilities,
+  temperature and perplexity, hallucination, and scaled dot-product attention with a causal mask, all on tiny
+  examples first. The towns in the language model examples were replaced with words every learner knows.
+- **AI that writes code**: *Using AI responsibly* has a new section, *When AI writes code*. An assistant writes a
+  leap-year check that looks right and passes the obvious tests, but is wrong for 1900 and 2100; learners catch the
+  bug with tests and fix it, then learn seven habits for checking AI-written code. This follows up the message in the
+  first lesson: reading and testing code never gets old, whoever wrote it.
+- **New checkpoint**: *Next-word predictor*. Learners train a bigram model on 30 short sentences, compare it with a
+  unigram baseline by perplexity on 4 unseen sentences (25.56 against 38.48), generate text greedily, and read the
+  results critically: "my brother likes the cat" is fluent and plausible but false, and "a bird sings in the cat" is
+  fluent nonsense. Two warm-ups cover the unigram baseline and greedy generation.
+- **More practice**: 9 → 26 exercises and 18 → 37 quiz questions. Module 17 is now about 5 h 10 min (was 3 h 25 min);
+  9,700 → 22,100 words.
+
 ## 1.18.0 · 2026-11-30
 
 Module 16, *Classification and neural networks*, rewritten in the same style.

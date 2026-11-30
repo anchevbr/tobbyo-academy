@@ -7,7 +7,7 @@ runs, every exam answer is confirmed). Only published lessons are built in produ
 
 | Course | Status | Lessons published | In review | Draft | Planned | Exercises | Hours |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| python-ai | published | 125 / 125 | 0 | 0 | 0 | 445 | 78 |
+| python-ai | published | 126 / 126 | 0 | 0 | 0 | 462 | 80 |
 
 ## Python and AI: from first line to neural network
 
@@ -29,7 +29,7 @@ runs, every exam answer is confirmed). Only published lessons are built in produ
 | 14 Working with data | 6 / 6 | 0 | 4.2 |
 | 15 Machine learning foundations | 6 / 6 | 0 | 4.3 |
 | 16 Classification and neural networks | 6 / 6 | 0 | 4.6 |
-| 17 Language and modern AI | 6 / 6 | 0 | 3.4 |
+| 17 Language and modern AI | 7 / 7 | 0 | 5.2 |
 | 18 Capstone and final exam | 4 / 4 | 0 | 2.7 |
 
 Certificate: open. Final exam: 40 questions from a bank of 148, 60 minutes, pass mark 70%.

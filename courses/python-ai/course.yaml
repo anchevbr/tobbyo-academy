@@ -235,14 +235,15 @@ parts:
           - { id: checkpoint-digit-recogniser, title: "Checkpoint: digit recogniser", minutes: 55 }
       - id: m17
         title: Language and modern AI
-        summary: "Turn text into numbers, build sentiment models and embeddings, and understand how language models and attention work, and how to use AI responsibly."
+        summary: "Turn text into numbers, build sentiment models and embeddings, understand how language models and attention work, and use AI responsibly, including AI that writes code."
         lessons:
-          - { id: text-as-data, title: "Text as data", minutes: 30 }
-          - { id: bag-of-words, title: "Bag of words and sentiment", minutes: 35 }
-          - { id: embeddings, title: "Embeddings and similarity", minutes: 35 }
-          - { id: language-models, title: "Language models, from n-grams to transformers", minutes: 40 }
-          - { id: attention, title: "Attention, explained", minutes: 35 }
-          - { id: using-ai-responsibly, title: "Using AI responsibly", minutes: 30 }
+          - { id: text-as-data, title: "Text as data", minutes: 40 }
+          - { id: bag-of-words, title: "Bag of words and sentiment", minutes: 45 }
+          - { id: embeddings, title: "Embeddings and similarity", minutes: 45 }
+          - { id: language-models, title: "Language models, from n-grams to transformers", minutes: 45 }
+          - { id: attention, title: "Attention, explained", minutes: 40 }
+          - { id: using-ai-responsibly, title: "Using AI responsibly", minutes: 45 }
+          - { id: checkpoint-next-word, title: "Checkpoint: next-word predictor", minutes: 50 }
       - id: m18
         title: Capstone and final exam
         summary: "Plan, build and evaluate a complete machine learning project, then prepare for the final exam."

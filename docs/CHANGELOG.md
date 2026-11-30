@@ -3,6 +3,12 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.2.1 · 2026-11-30
+
+- The arrival intro plays **every time** a visitor arrives from tobbyo.com (its links or its redirects), not only on the
+  first page of a session; visitors from anywhere else still see it once per session. Moving between the Academy's own
+  pages never replays it.
+
 ## 1.2.0 · 2026-11-30
 
 - **Arrival intro** (about 2.5 seconds): Tobbyo's logo, "Academy" joining it, and the address growing from tobbyo.com

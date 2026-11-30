@@ -8,12 +8,15 @@ import { coursePath, examOpen } from '../academy/content.ts';
 import { absolute, ORG, type Ctx, type Page } from './site.ts';
 import { icon, logo, themedLogo, a } from './ui.ts';
 
+const MAIN_HOST = new URL(academy.mainSite).hostname;
 /**
  * Runs before first paint: marks that JavaScript runs, applies the saved theme, and decides whether the arrival intro
- * plays (once per browser session; never with reduced motion, nor on the certificate check that employers open). Any key
- * or click skips it. Its hash is in the CSP, so the build picks up any change here.
+ * plays: every time a visitor arrives from the main site (its links, or the redirect from its old Academy paths), and
+ * once per browser session for visitors who arrive any other way; never with reduced motion, nor on the certificate
+ * check that employers open. Moving between the Academy's own pages never replays it. Any key or click skips it.
+ * Its hash is in the CSP, so the build picks up any change here.
  */
-export const INLINE_SCRIPT = `(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('tb-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);if(d.getAttribute('data-page')!=='certificate'&&!sessionStorage.getItem('tb-academy-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('tb-academy-intro','1');d.classList.add('ac-intro-play');var n=0,k,o=function(){if(n)return;n=1;clearTimeout(k);removeEventListener('keydown',o);removeEventListener('pointerdown',o);d.classList.add('ac-intro-out');setTimeout(function(){d.classList.remove('ac-intro-play','ac-intro-out')},480)};k=setTimeout(o,2050);addEventListener('keydown',o);addEventListener('pointerdown',o)}}catch(e){}})();`;
+export const INLINE_SCRIPT = `(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('tb-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);var h='';try{h=new URL(document.referrer).hostname}catch(e){}var m=h==='${MAIN_HOST}'||h==='www.${MAIN_HOST}';if(d.getAttribute('data-page')!=='certificate'&&(m||!sessionStorage.getItem('tb-academy-intro'))&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('tb-academy-intro','1');d.classList.add('ac-intro-play');var n=0,k,o=function(){if(n)return;n=1;clearTimeout(k);removeEventListener('keydown',o);removeEventListener('pointerdown',o);d.classList.add('ac-intro-out');setTimeout(function(){d.classList.remove('ac-intro-play','ac-intro-out')},480)};k=setTimeout(o,2050);addEventListener('keydown',o);addEventListener('pointerdown',o)}}catch(e){}})();`;
 
 /**
  * The arrival intro: Tobbyo's logo, "Academy" joining it, and the address growing from tobbyo.com into

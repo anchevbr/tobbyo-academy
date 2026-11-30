@@ -1,6 +1,7 @@
 /**
- * The arrival intro: plays once per browser session for about 2.5 seconds, can be skipped, and never plays with
- * reduced motion or on the certificate check. It must leave the page fully usable behind it.
+ * The arrival intro (about 2.5 seconds): every time a visitor arrives from tobbyo.com, once per session otherwise, never
+ * between the Academy's own pages, never with reduced motion or on the certificate check. It can be skipped and must
+ * leave the page fully usable behind it.
  */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,6 +28,22 @@ test('plays on the first page of a session, then gets out of the way, and not ag
   await page.goto(env.base + '/');
   assert.equal(await playing(page), false, 'once per session');
   assert.deepEqual(errors, [], 'no script or CSP errors');
+  await ctx.close();
+});
+
+test('plays again every time the visitor comes from tobbyo.com, but not when moving inside the Academy', async () => {
+  const ctx = await env.browser.newContext();
+  const page = await ctx.newPage();
+  await page.goto(env.base + '/', { referer: 'https://tobbyo.com/' });
+  assert.equal(await playing(page), true);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.documentElement.classList.contains('ac-intro-play'), undefined, { timeout: 1000 });
+  await page.goto(env.base + '/python-ai/', { referer: env.base + '/' });
+  assert.equal(await playing(page), false, 'not between the Academy\'s own pages');
+  await page.goto(env.base + '/python-ai/', { referer: 'https://www.tobbyo.com/en/' });
+  assert.equal(await playing(page), true, 'again when coming back from the main site');
+  await page.goto(env.base + '/', { referer: 'https://tobbyo.com.evil.example/' });
+  assert.equal(await playing(page), false, 'only the main site counts');
   await ctx.close();
 });
 

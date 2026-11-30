@@ -246,9 +246,11 @@ parts:
           - { id: checkpoint-next-word, title: "Checkpoint: next-word predictor", minutes: 50 }
       - id: m18
         title: Capstone and final exam
-        summary: "Plan, build and evaluate a complete machine learning project, then prepare for the final exam."
+        summary: "Plan, build, review and document a complete machine learning project, check that it is fair to every group, then prepare for the final exam."
         lessons:
-          - { id: capstone-brief, title: "Capstone: the brief", minutes: 20 }
-          - { id: capstone-build, title: "Capstone: build and evaluate", minutes: 90 }
-          - { id: capstone-review, title: "Capstone: review and reflect", minutes: 25 }
-          - { id: final-exam-preparation, title: "Preparing for the final exam", minutes: 25 }
+          - { id: capstone-brief, title: "Capstone: the brief", minutes: 35 }
+          - { id: capstone-features, title: "Capstone: features and a split", minutes: 40 }
+          - { id: capstone-build, title: "Capstone: build and evaluate", minutes: 50 }
+          - { id: capstone-review, title: "Capstone: review and reflect", minutes: 45 }
+          - { id: capstone-model-card, title: "Capstone: fairness and the model card", minutes: 40 }
+          - { id: final-exam-preparation, title: "Preparing for the final exam", minutes: 35 }

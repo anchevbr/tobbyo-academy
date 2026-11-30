@@ -3,6 +3,33 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.20.0 · 2026-11-30
+
+Module 18, *Capstone and final exam*, rewritten in the same style, and split into six lessons.
+
+- **New lessons**: *Capstone: features and a split* (the features and the three piles now have a lesson of their
+  own) and *Capstone: fairness and the model card* (per-line results, one threshold per line tested on new data,
+  and the model card). *Build and evaluate* is now 50 minutes instead of 90, and the neural network comparison moved
+  to *Review and reflect*.
+- **Everyday pictures**: the top stone of an arch for the capstone, the boy who cried wolf for false warnings, a
+  busy platform with wet umbrellas for the rain-at-peak feature, a light switch for flags, homework, practice test and
+  exam for the three piles, two weather forecasters scored by surprise, a dial for the threshold, a goalkeeper
+  watching replays, loaded dice for irreducible error, one shoe size for a whole class, a medicine leaflet for the
+  model card, and a swimmer the day before a race.
+- Every row of the data is read out loud, the two lazy models (never warn, always warn) are the baselines, the
+  rain-and-peak table explains why a linear model needs an interaction feature, the threshold table shows the
+  trade-off on the validation set, the AUC is taught as a ranking game counted pair by pair, and the weights are
+  read as a team.
+- **Fairness, measured**: giving each line its own threshold raises S3's recall on 3,000 new departures (0.37 to
+  0.56) but lowers R14's (0.75 to 0.53), because each threshold rests on 6 to 14 late trains. Learners see the
+  trade-off and the three honest options, and write a checker that flags model cards missing a weak line.
+- **Exam preparation**: a two-week revision plan, tracing code on paper with a worked trace table, the small details
+  questions are built on (with runnable examples), three exercises (trace a loop, fix the off-by-one, which part to
+  revise) and a 15-question practice round, none copied from the exam.
+- Quiz questions that were close to exam items were reworded with different numbers.
+- **More practice**: 8 → 23 exercises and 21 → 45 quiz questions. Module 18 is now about 4 h 5 min (was 2 h 40 min);
+  8,100 → 20,800 words of explanation. The course is now about 81 hours, still about three months.
+
 ## 1.19.0 · 2026-11-30
 
 Module 17, *Language and modern AI*, rewritten in the same style, with a new checkpoint.

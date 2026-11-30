@@ -1,7 +1,8 @@
 /**
- * Tobbyo Academy content: one folder per course under courses/, each with its syllabus (course.yaml), one Markdown file
- * per lesson and, optionally, its final exam bank (exam.yaml). Lessons listed in the syllabus without a published file
- * are shown as "coming soon", never linked.
+ * Tobbyo Academy content: one folder per course under courses/, each with its syllabus (course.yaml, in the source
+ * language, English), its lessons in one folder per language (en/<module>/<lesson>.md; a translation adds el/… with the
+ * same file names) and, optionally, its final exam bank (exam.yaml). Lessons listed in the syllabus without a published
+ * file are shown as "coming soon", never linked.
  */
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -44,8 +45,9 @@ export type Course = z.infer<typeof courseSchema> & { partsResolved: Part[]; les
 
 const visible = (s: Lesson['status']) => (BUILD_MODE === 'preview' ? s !== 'planned' : s === 'published');
 
-export function loadCourse(id: string, root = COURSES_DIR): Course {
+export function loadCourse(id: string, root = COURSES_DIR, locale = SOURCE_LOCALE): Course {
   const dir = join(root, id);
+  const lessonsDir = join(dir, locale);
   const course = courseSchema.parse(parseYaml(readFileSync(join(dir, 'course.yaml'), 'utf8')));
   const lessons: Lesson[] = [];
   const seen = new Set<string>();
@@ -57,7 +59,7 @@ export function loadCourse(id: string, root = COURSES_DIR): Course {
         const key = `${m.id}/${l.id}`;
         if (seen.has(key)) throw new Error(`${id}: duplicate lesson ${key}`);
         seen.add(key);
-        const file = join(dir, m.id, `${l.id}.md`);
+        const file = join(lessonsDir, m.id, `${l.id}.md`);
         const base = { id: l.id, moduleId: m.id, partId: p.id, title: l.title, minutes: l.minutes, index: lessons.length };
         if (!existsSync(file)) return { ...base, status: 'planned' as const, description: '', objectives: [], packages: [], html: '', headings: [], exercises: [], quizCount: 0, available: false };
         const src = readFileSync(file, 'utf8');
@@ -76,7 +78,7 @@ export function loadCourse(id: string, root = COURSES_DIR): Course {
   });
   // Files that are not in the syllabus are almost always a mistake.
   for (const m of course.parts.flatMap((p) => p.modules)) {
-    const mdir = join(dir, m.id);
+    const mdir = join(lessonsDir, m.id);
     if (!existsSync(mdir)) continue;
     for (const f of readdirSync(mdir).filter((x) => x.endsWith('.md'))) if (!seen.has(`${m.id}/${f.slice(0, -3)}`)) throw new Error(`${id}: ${m.id}/${f} is not in course.yaml`);
   }
@@ -91,6 +93,8 @@ export function loadAcademy(root = COURSES_DIR): Course[] {
   return readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(root, d.name, 'course.yaml')))
     .map((d) => loadCourse(d.name, root)).filter((c) => BUILD_MODE === 'preview' || c.status === 'published');
 }
+/** The language lessons are written in first; translations sit next to it (courses/<course>/<locale>/…). */
+export const SOURCE_LOCALE = 'en';
 /** Page keys are paths without the trailing slash: '/' (the catalogue), '/<course>', '/<course>/<module>/<lesson>', '/<course>/exam', '/certificate'. */
 export const coursePath = (c: { id: string }): string => `/${c.id}`;
 export const lessonPath = (c: { id: string }, l: { moduleId: string; id: string }): string => `/${c.id}/${l.moduleId}/${l.id}`;

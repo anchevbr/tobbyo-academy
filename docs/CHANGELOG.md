@@ -3,6 +3,23 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.3.0 · 2026-11-30
+
+Module 1 rewritten as the sample for the course rewrite (owner's review before the other 17 modules).
+
+- **Plain language for every age**: every idea starts from everyday life (recipes, sharing sweets, film lengths, a
+  thermometer, egg boxes, a 12-hour clock), then the code, then what Python does step by step. Every new word is
+  explained where it first appears and listed at the end of the lesson. 3,600 → 16,900 words.
+- **Two new lessons**: *What is a program?* (instructions, order, a literal computer, input → process → output) and
+  *Sharing and leftovers* (`//`, `%`, `**`, minutes into hours, odd and even, clock arithmetic, the full order of
+  operations). Module 1 is now 7 lessons, about 3 h 40 min; existing lesson addresses are unchanged.
+- **More practice**: 13 → 26 exercises, more quiz questions, *Common mistakes* sections with the real error messages
+  (checked against the course's own Python harness).
+- **Examples that travel**: no Greek names or towns in English lessons (Mia, Leo, Priya; London, Paris, Rome, Tokyo).
+- **Translation-ready layout**: lessons move to `courses/<course>/en/`; a translation adds `courses/<course>/<locale>/`
+  with the same file names, and `VERIFY_LOCALE` verifies it. `docs/WRITING.md` is the writing guide for every module.
+- Tests follow the new Module 1 content (they use it as fixtures).
+
 ## 1.2.1 · 2026-11-30
 
 - The arrival intro plays **every time** a visitor arrives from tobbyo.com (its links or its redirects), not only on the

@@ -65,7 +65,7 @@ test('a runnable example runs real Python and shows its output', async () => {
   const cell = page.locator('[data-py-cell]').first();
   await cell.locator('[data-run]').click();
   await page.waitForFunction(() => !document.querySelector('[data-py-cell] [data-output]')?.hasAttribute('hidden'));
-  assert.match(await cell.locator('[data-output]').innerText(), /10\n4\n21\n3\.5\n1024/);
+  assert.match(await cell.locator('[data-output]').innerText(), /10\n4\n21\n2\.3333333333333335/);
   // Edit the code: type into the editor and run with Ctrl+Enter
   await cell.locator('[data-input]').fill('print(6 * 7)');
   await cell.locator('[data-input]').press('Control+Enter');
@@ -76,12 +76,13 @@ test('a runnable example runs real Python and shows its output', async () => {
 
 test('errors are shown with the line marked and a plain-language hint', async () => {
   const { page, close } = await lesson('/python-ai/m01/when-things-go-wrong/');
-  const cell = page.locator('[data-py-cell]').nth(1);
+  const cell = page.locator('[data-py-cell]').first();
   await cell.locator('[data-run]').click();
-  await page.waitForFunction(() => /NameError/.test(document.querySelectorAll('[data-py-cell] [data-output]')[1]?.textContent ?? ''));
+  await page.waitForFunction(() => /NameError/.test(document.querySelector('[data-py-cell] [data-output]')?.textContent ?? ''));
   const out = await cell.locator('[data-output]').innerText();
-  assert.match(out, /Starting/); assert.match(out, /NameError: name 'Print' is not defined/); assert.match(out, /Hint: Python does not know this name/);
-  assert.equal(await cell.locator('.py-gutter .is-error').innerText(), '2');
+  assert.match(out, /Line one works\.\nLine two works too\./, 'the lines before the error ran');
+  assert.match(out, /NameError: name 'pritn' is not defined/); assert.match(out, /Hint: Python does not know this name/);
+  assert.equal(await cell.locator('.py-gutter .is-error').innerText(), '3');
   await close();
 });
 
@@ -97,16 +98,20 @@ test('exercise: wrong answer, hint, right answer, XP, quiz and lesson completion
   await ex.locator('[data-check]').click();
   await page.waitForFunction(() => document.querySelector('[data-exercise] [data-result]')?.classList.contains('is-pass'));
   assert.match(await ex.locator('[data-result]').innerText(), /All 2 checks passed.*\+20 XP/);
-  assert.equal(await page.locator('[data-complete]').isDisabled(), true, 'quiz still unanswered');
-  await page.locator('[data-quiz-q]').nth(0).locator('[data-option="1"]').click();
-  await page.locator('[data-quiz-q]').nth(1).locator('[data-option="0"]').click(); // wrong on purpose
-  assert.match(await page.locator('[data-quiz-q]').nth(1).locator('[data-feedback]').innerText(), /Not quite: the answer is C/);
+  assert.equal(await page.locator('[data-complete]').isDisabled(), true, 'the second exercise and the quiz are still to do');
+  const ex2 = page.locator('[data-exercise]').nth(1);
+  await ex2.locator('[data-input]').fill('print("My name is Sam")\nprint("I like football")');
+  await ex2.locator('[data-check]').click();
+  await page.waitForFunction(() => document.querySelectorAll('[data-exercise] [data-result]')[1]?.classList.contains('is-pass'));
+  // Five questions: the second one wrong on purpose (no XP for it), the others right the first time (+5 XP each).
+  for (const [q, option] of [[0, 0], [1, 0], [2, 1], [3, 1], [4, 1]] as const) await page.locator('[data-quiz-q]').nth(q).locator(`[data-option="${option}"]`).click();
+  assert.match(await page.locator('[data-quiz-q]').nth(1).locator('[data-feedback]').innerText(), /Not quite: the answer is B/);
   assert.equal(await page.locator('[data-complete]').isDisabled(), false);
   await page.locator('[data-complete]').click();
   const xp = await page.locator('[data-xp-total]').innerText();
-  assert.equal(xp, '35 XP', '20 exercise + 5 quiz + 10 lesson');
+  assert.equal(xp, '70 XP', '2 exercises × 20 + 4 quiz answers × 5 + 10 for the lesson');
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('tb-academy:python-ai') ?? '{}'));
-  assert.ok(stored.lessons['m01/welcome']); assert.equal(stored.xp, 35);
+  assert.ok(stored.lessons['m01/welcome']); assert.equal(stored.xp, 70);
   await page.reload({ waitUntil: 'networkidle' });
   assert.equal(await page.locator('[data-complete]').isDisabled(), true, 'stays complete after reload');
   assert.ok(await page.locator('.map-lesson.is-done').count() >= 1);
@@ -127,11 +132,12 @@ test('an infinite loop is stopped by the time limit and Python recovers', async 
 
 test('without the runtime, lessons still read well and say why code cannot run', async () => {
   const ctx = await browser.newContext(); const page = await ctx.newPage();
+  await page.addInitScript(() => { try { sessionStorage.setItem('tb-academy-intro', '1'); } catch { /* */ } });
   await page.goto(base + '/python-ai/m01/welcome/', { waitUntil: 'networkidle' });
-  await page.locator('[data-exercise] [data-input]').click();
+  await page.locator('[data-exercise] [data-input]').first().click();
   await page.waitForFunction(() => /not available/.test(document.querySelector('[data-runtime]')?.textContent ?? ''));
-  assert.equal(await page.locator('[data-exercise] [data-check]').isVisible(), false);
-  assert.equal(await page.locator('[data-exercise] [data-solution]').isVisible(), true);
+  assert.equal(await page.locator('[data-exercise] [data-check]').first().isVisible(), false);
+  assert.equal(await page.locator('[data-exercise] [data-solution]').first().isVisible(), true);
   await ctx.close();
 });
 

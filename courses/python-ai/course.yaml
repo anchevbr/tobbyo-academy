@@ -44,13 +44,15 @@ parts:
     modules:
       - id: m01
         title: Getting started
-        summary: "Write and run your first programs, use Python as a calculator, and learn to read what Python tells you when something goes wrong."
+        summary: "What a program is, your first programs, reading Python's error messages, and using Python as a calculator for sharing, leftovers and powers."
         lessons:
-          - { id: welcome, title: "Welcome to the course", minutes: 15 }
-          - { id: first-program, title: "Your first program", minutes: 25 }
-          - { id: when-things-go-wrong, title: "When things go wrong", minutes: 25 }
-          - { id: python-as-a-calculator, title: "Python as a calculator", minutes: 30 }
-          - { id: checkpoint-mission-briefing, title: "Checkpoint: mission briefing", minutes: 25 }
+          - { id: welcome, title: "Welcome to the course", minutes: 20 }
+          - { id: what-is-a-program, title: "What is a program?", minutes: 25 }
+          - { id: first-program, title: "Your first program", minutes: 35 }
+          - { id: when-things-go-wrong, title: "When things go wrong", minutes: 35 }
+          - { id: python-as-a-calculator, title: "Python as a calculator", minutes: 35 }
+          - { id: sharing-and-leftovers, title: "Sharing and leftovers", minutes: 35 }
+          - { id: checkpoint-mission-briefing, title: "Checkpoint: mission briefing", minutes: 35 }
       - id: m02
         title: Values and variables
         summary: "Store values under names, work with numbers and text, format output and read input."

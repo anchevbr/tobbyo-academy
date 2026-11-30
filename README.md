@@ -38,7 +38,7 @@ with Ctrl+C or by closing the window. Its files stay in `.dev/` (ignored by git)
 
 | Path | What is there |
 |---|---|
-| `courses/<course>/` | a course: `course.yaml` (syllabus), one Markdown file per lesson, `exam.yaml` (final exam bank, server only) |
+| `courses/<course>/` | a course: `course.yaml` (syllabus), lessons in one folder per language (`en/<module>/<lesson>.md`), `exam.yaml` (final exam bank, server only) |
 | `src/academy/` | loading and rendering lessons, the exam logic, the Python harness shared by the browser and CPython |
 | `src/pages/` | the pages and the page shell (Tobbyo's identity, links back to tobbyo.com) |
 | `src/client/` | browser code: the editor, the Python worker, progress, the exam and certificate pages |
@@ -49,7 +49,8 @@ with Ctrl+C or by closing the window. Its files stay in `.dev/` (ignored by git)
 
 ## Documentation
 
-- `docs/ACADEMY.md`: how the Academy works, writing lessons and exercises, adding a course, the final exam and certificates.
+- `docs/ACADEMY.md`: how the Academy works, the lesson format, adding a course, the final exam and certificates.
+- `docs/WRITING.md`: how lessons are written (plain language, everyday examples, examples that translate).
 - `docs/DEPLOYMENT.md`: how academy.tobbyo.com is served, and moving it from tobbyo-website to this repository.
 - `docs/CONTENT-STATUS.md`: every course, module by module (generated).
 - `docs/CHANGELOG.md`: history.

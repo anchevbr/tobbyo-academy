@@ -13,6 +13,8 @@ import sys
 import time
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
+# Lessons live in one folder per language (courses/<course>/<locale>/); VERIFY_LOCALE=el verifies a translation.
+LOCALE = os.environ.get("VERIFY_LOCALE", "en")
 sys.path.insert(0, os.path.join(ROOT, "src", "academy"))
 import harness  # noqa: E402
 
@@ -31,7 +33,7 @@ def verify_course(course_id):
     for part in course["parts"]:
         for module in part["modules"]:
             for lesson in module["lessons"]:
-                path = os.path.join(base, module["id"], lesson["id"] + ".md")
+                path = os.path.join(base, LOCALE, module["id"], lesson["id"] + ".md")
                 if not os.path.exists(path):
                     continue
                 key = "{}/{}".format(module["id"], lesson["id"])

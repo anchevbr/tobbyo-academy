@@ -36,7 +36,8 @@ test('pages: canonical on the Academy origin, one h1, the shell links back to to
   assert.match(lesson.body, /<header class="ac-player-bar"/, 'lessons open in the player, with its own bar');
   assert.doesNotMatch(lesson.body, /class="site-header"/);
   assert.match(lesson.body, /<a href="\/python-ai\/" class="ac-player-course">Python and AI/);
-  assert.equal((lesson.body.match(/data-lesson-key=/g) ?? []).length, 109, 'the sidebar lists every lesson of the course');
+  const lessons = manifest.routes.filter((r) => r.kind === 'lesson').length;
+  assert.equal((lesson.body.match(/data-lesson-key=/g) ?? []).length, lessons, 'the sidebar lists every lesson of the course');
   assert.match(lesson.body, /class="map-lesson ac-side-lesson is-current"/);
   assert.match(lesson.body, /data-worker="\/assets\/academy-worker\.[\w-]+\.js"/);
   assert.doesNotMatch(lesson.body, /href="\/en\//, 'no links to main-site paths on this origin');
@@ -46,7 +47,7 @@ test('the course page: title band, what you will learn, course content, requirem
   const course = await get('/python-ai/');
   for (const part of ['class="ac-band"', "What you'll learn", 'Course content', 'Requirements', 'Who this course is for', 'Instructor', 'This course includes', 'data-continue'])
     assert.ok(course.body.includes(part.replace("'", '&#39;')) || course.body.includes(part), part);
-  assert.match(course.body, /57h 50m total length/);
+  assert.match(course.body, /\d+h( \d+m)? total length/);
   assert.doesNotMatch(course.body, /rating|students enrolled|reviews/i, 'no ratings or numbers that do not exist');
   const home = await get('/');
   assert.match(home.body, /class="ac-row"/); assert.match(home.body, /<p class="ac-row-price">Free<\/p>/);

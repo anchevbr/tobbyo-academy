@@ -62,7 +62,7 @@ The thumbnail is inline SVG and decorative (the card's heading carries the cours
 
 ## Writing a lesson
 
-Each lesson is a Markdown file at `courses/<course>/<module>/<lesson>.md`. Its id and title must match `course.yaml` exactly. The build fails on any mismatch, and on any file that is not in the syllabus.
+Each lesson is a Markdown file at `courses/<course>/en/<module>/<lesson>.md` (a translation adds `courses/<course>/<locale>/…` with the same file names). How lessons are written, for learners of every age and for translation: `docs/WRITING.md`. Its id and title must match `course.yaml` exactly. The build fails on any mismatch, and on any file that is not in the syllabus.
 
 ```yaml
 ---
@@ -204,7 +204,7 @@ The browser tests (`tests/e2e/exam.test.ts`) take the exam in Chromium: pass and
 ## Adding a course
 
 1. Create `courses/<id>/course.yaml` (copy `courses/python-ai/course.yaml` for the shape): `id` equal to the folder name, `status`, titles, `parts` → `modules` (`m01`, `m02`, …) → `lessons` with their minutes, the certificate text and a thumbnail number. Some ids are reserved for the site's own pages (`certificate`, `api`, `assets`, …); the build says so.
-2. Write lessons as `courses/<id>/<module>/<lesson>.md`. A lesson listed in the syllabus without a file shows as *coming soon*.
+2. Write lessons as `courses/<id>/en/<module>/<lesson>.md`, following `docs/WRITING.md`. A lesson listed in the syllabus without a file shows as *coming soon*.
 3. Optional: `courses/<id>/exam.yaml` for a final exam and certificate, with `certificate.open: true` in `course.yaml`.
 4. `npm run dev` shows the course with its drafts; `npm run verify` and `npm test` must pass; `npm run status` updates `docs/CONTENT-STATUS.md`.
 

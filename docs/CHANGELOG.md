@@ -7,7 +7,7 @@ All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the
 
 Module 11, *Pythonic code*, rewritten in the same style.
 
-- **Everyday pictures for advanced ideas**: a vending machine and a recipe that pauses for generators, a factory belt
+- **Everyday pictures for advanced ideas**: a bakery that bakes rolls on demand for generators, a factory belt
   for `map` and `filter`, "has anyone got a pencil?" for `any` and `all`, a phone case for decorators, jar labels for
   type hints (a promise, not a lock) and messy handwriting for style.
 - Two-loop and nested comprehensions are traced in tables; `zip(*rows)` transposes a table, ready for Part 3.

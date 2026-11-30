@@ -1,55 +1,192 @@
 ---
 title: "Checkpoint: route finder"
 status: published
-description: "Module 12 and Part 2 checkpoint: model a rail network as a graph, find the route with the fewest legs using breadth-first search, and the fastest route using Dijkstra's algorithm."
+description: "Module 12 and Part 2 checkpoint: store a rail network as a weighted graph, find the route with the fewest legs with breadth-first search, and the fastest route with Dijkstra's algorithm."
 objectives:
-  - "Represent a network as a graph with an adjacency dictionary"
-  - "Implement breadth-first search with a queue"
-  - "Implement Dijkstra's shortest-path algorithm with a priority queue"
+  - "Store a network as a weighted graph, a dictionary of dictionaries"
+  - "Find the route with the fewest legs with breadth-first search"
+  - "Find the fastest route with Dijkstra's algorithm and a priority queue"
+  - "Bring together the data structures and algorithms of Part 2 in one program"
 ---
-Journey planners, satnavs, network routers and social networks all solve the same kind of problem: finding paths in a **graph**. A graph is a set of **nodes** (stations) connected by **edges** (track), where each edge can carry a **weight** (travel time). In Python, the natural representation is a dictionary of dictionaries:
+When you ask a journey planner how to get somewhere, it answers in a blink, even though the network might have thousands of stations. It can show you the route with the **fewest changes**, or the **fastest** route, and they are not always the same. In this checkpoint you will build a small journey planner for an imaginary railway, Tobbyo Rail, using the graphs, queues and priority queues from this module.
+
+## The network
+
+Tobbyo Rail has twelve stations on the map below, joined by tracks. The number on each track is the journey time in minutes. Island Pier has no track at all yet (it is still waiting for its bridge).
+
+```text
+                     55          30            60
+          Central -------- Market ---- Riverside ------+
+          |     \                                      |
+       60 |      \ 50            100                   |
+          |    Old Town ------------------------- Hillview
+     University                                   |      \ 70
+          |                                    75 |     Castle
+       80 |                                       |      / 50
+       Airport                                 Northgate
+                                                |       \
+                                             40 |        \ 110
+                                             Lakeside --- Harbour
+                                                     45
+
+          Island Pier (no tracks)
+```
+
+The tracks arrive in a file, `network.json`, as a list of `[station, station, minutes]` triples. Trains run both ways on every track, so this is an **undirected, weighted** graph. As in the last lesson, you will store it as a dictionary of dictionaries:
 
 ```python run
 graph = {
-    "Athens": {"Thiva": 55, "Chalkida": 50},
-    "Thiva": {"Athens": 55, "Levadia": 30},
-    "Chalkida": {"Athens": 50},
-    "Levadia": {"Thiva": 30},
+    "Central": {"Market": 55, "Old Town": 50, "University": 60},
+    "Market": {"Central": 55, "Riverside": 30},
 }
-print(graph["Athens"])            # neighbours of Athens, with minutes
-print("Levadia" in graph["Thiva"])
+print(graph["Central"]["Market"], "minutes from Central to Market")
+print(list(graph["Central"]))
 ```
 
 ## Fewest legs: breadth-first search
 
-To find the route with the fewest legs, explore the network in rings: first every station one leg from the start, then every station two legs away, and so on. A **queue** does exactly that. Remember, for every station you reach, which station you came from; when you reach the goal, follow those links backwards to rebuild the path. The first time you reach the goal is guaranteed to be by a route with the fewest legs.
+A **leg** is one ride between two neighbouring stations. To find the route with the fewest legs, you already know the answer: **breadth-first search** from the last lesson, which explores the network in rings, ignoring the minutes. The first time it reaches the goal, it has used the fewest possible legs.
 
-```text
-queue ← [start];  came_from ← {start: None}
-while the queue is not empty:
-    station ← take from the front of the queue
-    if station is the goal: rebuild the path and return it
-    for each neighbour not yet in came_from:
-        came_from[neighbour] ← station;  add neighbour to the back of the queue
-```
+Look at the map: from Central to Harbour, the route through Old Town needs only 4 legs: Central → Old Town → Hillview → Northgate → Harbour. But add up its minutes: 50 + 100 + 75 + 110 = **335**. Is there a faster way, even if it has more legs?
 
 ## Fastest: Dijkstra's algorithm
 
-Fewest legs is not the same as fastest. **Dijkstra's algorithm** (published by Edsger Dijkstra in 1959) finds the quickest route when every edge has a non-negative time. It is the same idea as breadth-first search, with the queue replaced by a **priority queue** ordered by the time taken so far: always continue from the station that can be reached soonest.
+In 1956, a Dutch computer scientist, **Edsger Dijkstra**, worked out a method for finding the fastest route in about twenty minutes, while having a coffee. It is still used in route planners today.
+
+Picture it like this. You start at Central with a stopwatch. Imagine sending out explorers along every track at once, and always paying attention to the explorer who has arrived **soonest**. The first time an explorer reaches a station, they have reached it by the fastest possible route, because every other explorer is still on the way and would arrive later.
+
+In code, that means BFS with **one change**: the queue becomes a **priority queue** (a heap), ordered by the time taken so far. Instead of "take the station found first", it is "take the station reached soonest".
 
 ```text
-heap ← [(0, start)];  best ← {start: 0};  came_from ← {start: None}
+heap = [(0, start)]           best = {start: 0}           came_from = {start: None}
 while the heap is not empty:
-    (time, station) ← pop the smallest time
+    take the (time, station) with the smallest time
     if station is the goal: rebuild the path and return (time, path)
-    if time > best[station]: skip it (an outdated entry)
-    for each neighbour, minutes:
-        new ← time + minutes
-        if neighbour has no best time yet, or new < best[neighbour]:
-            best[neighbour] ← new;  came_from[neighbour] ← station;  push (new, neighbour)
+    if time is worse than best[station]: skip it, it is an old entry
+    for each neighbour and its minutes:
+        new_time = time + minutes
+        if the neighbour has no best time yet, or new_time is better:
+            best[neighbour] = new_time
+            came_from[neighbour] = station
+            push (new_time, neighbour) onto the heap
+```
+
+Let us trace it on a tiny network, going from A to D:
+
+```text
+A --5-- B --5-- C --1-- D
+ \_____________/
+       20
+```
+
+| Take from the heap | Neighbours checked | best afterwards | Heap afterwards |
+|---|---|---|---|
+| (0, A) | B: 0 + 5 = 5, new. C: 0 + 20 = 20, new | A 0, B 5, C 20 | (5, B), (20, C) |
+| (5, B) | A: 10, worse than 0. C: 5 + 5 = **10**, better than 20! | C becomes 10 | (10, C), (20, C) |
+| (10, C) | B: 15, worse. A: 30, worse. D: 10 + 1 = 11, new | D 11 | (11, D), (20, C) |
+| (11, D) | D is the goal: done | | |
+
+The answer is 11 minutes, A → B → C → D, even though the direct track from A to C looked shorter on the map: two short legs beat one long one. Notice the old entry `(20, C)` left in the heap: if it were ever taken out, its time (20) would be worse than the best known time for C (10), so the algorithm would skip it.
+
+Dijkstra's algorithm needs one rule: no track can have a **negative** time. With real minutes and kilometres, that is always true.
+
+## Warm-up 1: the weighted graph
+
+```exercise
+title: Build the weighted graph
+prompt: |
+  Write two functions:
+
+  - `build_graph(edges)`: `edges` is a list of `[a, b, minutes]` triples. Return an undirected weighted graph: a dictionary mapping each station to a dictionary of its neighbours and their minutes.
+  - `route_minutes(graph, path)`: the total minutes along a path, a list of stations. A path of one station takes 0 minutes.
+
+  With the edges below, `route_minutes(graph, ["A", "B", "C", "D"])` is `11`.
+starter: |
+  edges = [["A", "B", 5], ["B", "C", 5], ["A", "C", 20], ["C", "D", 1]]
+
+  def build_graph(edges):
+      pass
+
+  def route_minutes(graph, path):
+      pass
+solution: |
+  edges = [["A", "B", 5], ["B", "C", 5], ["A", "C", 20], ["C", "D", 1]]
+
+  def build_graph(edges):
+      graph = {}
+      for a, b, minutes in edges:
+          graph.setdefault(a, {})[b] = minutes
+          graph.setdefault(b, {})[a] = minutes
+      return graph
+
+  def route_minutes(graph, path):
+      total = 0
+      for a, b in zip(path, path[1:]):
+          total += graph[a][b]
+      return total
+tests: |
+  g = build_graph(edges)
+  check(g == {"A": {"B": 5, "C": 20}, "B": {"A": 5, "C": 5}, "C": {"B": 5, "A": 20, "D": 1}, "D": {"C": 1}}, "build_graph should add each track in both directions, with its minutes.")
+  check(build_graph([]) == {}, "No edges: an empty dictionary.")
+  check(route_minutes(g, ["A", "B", "C", "D"]) == 11, "route_minutes(graph, ['A', 'B', 'C', 'D']) should be 11.")
+  check(route_minutes(g, ["A", "C"]) == 20 and route_minutes(g, ["D", "C", "B"]) == 6, "route_minutes should work for any path, in either direction.")
+  check(route_minutes(g, ["A"]) == 0, "A path of one station takes 0 minutes.")
+hints:
+  - "graph.setdefault(a, {})[b] = minutes, and the same with a and b swapped."
+  - "zip(path, path[1:]) gives each leg as a pair: (A, B), (B, C), (C, D)."
+```
+
+## Warm-up 2: fastest times
+
+Before tracking whole routes, find just the fastest **time** to every station.
+
+```exercise
+title: Fastest times from one station
+prompt: |
+  Write `fastest_times(graph, start)` using Dijkstra's algorithm with `heapq`. It returns a dictionary from every station you can reach to the fewest minutes it takes to get there from `start`.
+
+  For the network in the starter, `fastest_times(graph, "A")` is `{'A': 0, 'B': 5, 'C': 10, 'D': 11}`, in any order.
+starter: |
+  import heapq
+
+  graph = {"A": {"B": 5, "C": 20}, "B": {"A": 5, "C": 5}, "C": {"B": 5, "A": 20, "D": 1}, "D": {"C": 1}}
+
+  def fastest_times(graph, start):
+      pass
+solution: |
+  import heapq
+
+  graph = {"A": {"B": 5, "C": 20}, "B": {"A": 5, "C": 5}, "C": {"B": 5, "A": 20, "D": 1}, "D": {"C": 1}}
+
+  def fastest_times(graph, start):
+      best = {start: 0}
+      heap = [(0, start)]
+      while heap:
+          time, station = heapq.heappop(heap)
+          if time > best[station]:
+              continue
+          for neighbour, minutes in graph[station].items():
+              new_time = time + minutes
+              if neighbour not in best or new_time < best[neighbour]:
+                  best[neighbour] = new_time
+                  heapq.heappush(heap, (new_time, neighbour))
+      return best
+tests: |
+  check(fastest_times(graph, "A") == {"A": 0, "B": 5, "C": 10, "D": 11}, "fastest_times(graph, 'A') should be {'A': 0, 'B': 5, 'C': 10, 'D': 11}.")
+  check(fastest_times(graph, "D") == {"D": 0, "C": 1, "B": 6, "A": 11}, "fastest_times(graph, 'D') should be {'D': 0, 'C': 1, 'B': 6, 'A': 11}.")
+  check(fastest_times({"X": {}}, "X") == {"X": 0}, "A station with no tracks: {'X': 0}.")
+  two_ways = {"S": {"A": 1, "B": 10}, "A": {"S": 1, "B": 2}, "B": {"S": 10, "A": 2}}
+  check(fastest_times(two_ways, "S")["B"] == 3, "When a longer route is faster, use it: S to B is 3 minutes via A.")
+  check("heapq" in source, "Use heapq as the priority queue.")
+hints:
+  - "best = {start: 0}; heap = [(0, start)]."
+  - "Pop the smallest (time, station). If time > best[station], it is an old entry: continue."
+  - "For each neighbour: new_time = time + minutes. If it is new, or faster, update best and push (new_time, neighbour)."
 ```
 
 ## The route finder
+
+Now put it all together. The main exercise asks for both searches, with whole routes. Use a `came_from` dictionary in both, and a small helper function that follows the breadcrumbs back and reverses the path: both searches can share it.
 
 ````exercise
 title: Tobbyo Rail route finder
@@ -68,18 +205,18 @@ prompt: |
   Then print:
 
   ```text
-  Fewest legs: Athens → Chalkida → Lamia → Larissa → Thessaloniki (4 legs, 335 min)
-  Fastest: Athens → Thiva → Levadia → Lamia → Larissa → Katerini → Thessaloniki (305 min)
-  Athens to Chania: no rail route
+  Fewest legs: Central → Old Town → Hillview → Northgate → Harbour (4 legs, 335 min)
+  Fastest: Central → Market → Riverside → Hillview → Northgate → Lakeside → Harbour (305 min)
+  Central to Island Pier: no rail route
   ```
 files:
   network.json: |
     [
-      ["Athens", "Thiva", 55], ["Thiva", "Levadia", 30], ["Levadia", "Lamia", 60],
-      ["Lamia", "Larissa", 75], ["Larissa", "Katerini", 40], ["Katerini", "Thessaloniki", 45],
-      ["Athens", "Chalkida", 50], ["Chalkida", "Lamia", 100], ["Lamia", "Volos", 70],
-      ["Volos", "Larissa", 50], ["Larissa", "Thessaloniki", 110],
-      ["Athens", "Corinth", 60], ["Corinth", "Patras", 80]
+      ["Central", "Market", 55], ["Market", "Riverside", 30], ["Riverside", "Hillview", 60],
+      ["Hillview", "Northgate", 75], ["Northgate", "Lakeside", 40], ["Lakeside", "Harbour", 45],
+      ["Central", "Old Town", 50], ["Old Town", "Hillview", 100], ["Hillview", "Castle", 70],
+      ["Castle", "Northgate", 50], ["Northgate", "Harbour", 110],
+      ["Central", "University", 60], ["University", "Airport", 80]
     ]
 starter: |
   import heapq
@@ -167,14 +304,14 @@ solution: |
   with open("network.json", encoding="utf-8") as f:
       graph = build_graph(json.load(f))
 
-  route = fewest_legs(graph, "Athens", "Thessaloniki")
+  route = fewest_legs(graph, "Central", "Harbour")
   print(f"Fewest legs: {' → '.join(route)} ({len(route) - 1} legs, {route_minutes(graph, route)} min)")
-  minutes, route = fastest(graph, "Athens", "Thessaloniki")
+  minutes, route = fastest(graph, "Central", "Harbour")
   print(f"Fastest: {' → '.join(route)} ({minutes} min)")
-  if fewest_legs(graph, "Athens", "Chania") is None:
-      print("Athens to Chania: no rail route")
+  if fewest_legs(graph, "Central", "Island Pier") is None:
+      print("Central to Island Pier: no rail route")
 tests: |
-  check(output_lines == ["Fewest legs: Athens → Chalkida → Lamia → Larissa → Thessaloniki (4 legs, 335 min)", "Fastest: Athens → Thiva → Levadia → Lamia → Larissa → Katerini → Thessaloniki (305 min)", "Athens to Chania: no rail route"], "The program should print the three lines exactly as shown.")
+  check(output_lines == ["Fewest legs: Central → Old Town → Hillview → Northgate → Harbour (4 legs, 335 min)", "Fastest: Central → Market → Riverside → Hillview → Northgate → Lakeside → Harbour (305 min)", "Central to Island Pier: no rail route"], "The program should print the three lines exactly as shown.")
   g = build_graph([["A", "B", 5], ["B", "C", 5], ["A", "C", 20], ["C", "D", 1], ["E", "F", 2]])
   check(g["B"]["A"] == 5 and g["A"]["C"] == 20, "build_graph should add every edge in both directions.")
   check(fewest_legs(g, "A", "C") == ["A", "C"], "Fewest legs from A to C is the direct edge.")
@@ -199,25 +336,57 @@ hints:
   - "route_minutes: `sum(graph[a][b] for a, b in zip(path, path[1:]))`."
 ````
 
+## Check your work
+
+The program prints:
+
+- the **fewest legs**: 4 legs through Old Town, taking 335 minutes;
+- the **fastest** route: 6 legs through Market and Riverside, taking 305 minutes. More legs, but half an hour quicker.
+
+Check the second answer by hand, with the map: 55 + 30 + 60 + 75 + 40 + 45 = 305. Then compare a few other routes to convince yourself that nothing is faster. For example, through Castle: Hillview → Castle → Northgate is 70 + 50 = 120 minutes, against 75 for the direct track, so it does not help.
+
+Then think about speed. Both searches look at every station and track at most a few times. BFS takes about (stations + tracks) steps; Dijkstra's algorithm adds a log₂ for the heap. That is why real journey planners can search networks with many thousands of stations in a blink.
+
 ```quiz
 - q: "Why does breadth-first search find the route with the fewest legs?"
   options:
     - "It tries random routes"
-    - "It explores all stations 1 leg away, then 2 legs away, and so on, so the goal is first reached by a shortest route"
+    - "It explores every station 1 leg away, then 2 legs away, and so on, so it first reaches the goal by a route with the fewest legs"
     - "It sorts the stations alphabetically"
   answer: 1
-  explain: "The queue processes stations in order of distance in legs."
-- q: "What changes when breadth-first search becomes Dijkstra's algorithm?"
+  explain: "The queue handles stations in order of how many legs away they are."
+- q: "What is the one big change that turns breadth-first search into Dijkstra's algorithm?"
   options:
-    - "The queue becomes a priority queue ordered by the time so far"
+    - "The queue becomes a priority queue, ordered by the time so far"
     - "The graph becomes a list"
-    - "Nothing"
+    - "The visited set is removed"
   answer: 0
-  explain: "Always continuing from the soonest-reachable station finds the quickest route."
+  explain: "Always continuing from the station reached soonest finds the fastest route."
+- q: "In the tiny network, why is A → B → C → D (11 minutes) better than A → C → D?"
+  options:
+    - "It has fewer legs"
+    - "A → C → D takes 20 + 1 = 21 minutes, which is slower"
+    - "Because B comes before C in the alphabet"
+  answer: 1
+  explain: "Two short legs (5 + 5) beat one long leg (20)."
+- q: "Dijkstra's algorithm pops `(20, 'C')`, but `best['C']` is already 10. What does it do?"
+  options:
+    - "It changes best['C'] back to 20"
+    - "It skips that entry, because a faster way to C is already known"
+    - "It stops the search"
+  answer: 1
+  explain: "Old, slower entries can stay in the heap. They are simply ignored when they come out."
+- q: "Which networks can Dijkstra's algorithm NOT handle correctly?"
+  options:
+    - "Networks with more than 100 stations"
+    - "Networks with tracks of negative time"
+    - "Networks where trains run both ways"
+  answer: 1
+  explain: "It assumes that going further never makes the time smaller."
 ```
 
 ## Part 2 complete
 
-You have finished **Python for real work**. You can handle errors and test your code, work with files and data formats, use the standard library, design with classes, write idiomatic Python, and reason about algorithms and their cost. That is the toolkit of a professional Python developer.
+Congratulations: you have finished **Part 2, Python for real work**! Think back to where it started. You can now read error messages and test your code, work with text files, CSV and JSON, use the standard library, design programs with classes, write Pythonic code with generators, decorators and type hints, and think about algorithms: searching, sorting, Big O, stacks, queues and graphs. That is the toolkit of a real Python developer.
 
-Part 3, **Data and AI**, puts it to work. You will start with NumPy, the library underneath almost all data science in Python, and finish by building and training a neural network yourself.
+Part 3, **Data and AI**, puts it all to work. You will start with **NumPy**, the library underneath almost all data science in Python, and you will finish by building and training a small neural network yourself.

@@ -3,6 +3,23 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.14.0 · 2026-11-30
+
+Module 12, *Algorithms and complexity*, rewritten in the same style. Part 2 is now complete.
+
+- **Algorithms from everyday life**: a robot making a jam sandwich for precise steps, party handshakes for n × n,
+  the guessing game and a dictionary book for binary search, lining up by height and sorting cards for selection and
+  insertion sort, two piles of exam papers for merging, the doubling question for Big O, plates, bus queues and an
+  emergency room for stacks, queues and priority queues, ripples in a pond for breadth-first search.
+- Every algorithm is traced in a table (binary search, selection and insertion sort, the merge-sort tree, the call
+  stack of `digits(40571)`, bracket matching, BFS, Dijkstra), and the maths is shown in words, numbers and Python:
+  n(n − 1) ÷ 2, log₂ n, n × log₂ n, 2ⁿ.
+- **New lesson**: *Graphs and breadth-first search* (nodes, edges, directed and weighted graphs, adjacency lists,
+  reachability and cycles, BFS distances and paths). The route-finder checkpoint now explains Dijkstra's algorithm
+  step by step, adds two warm-ups and uses an imaginary Tobbyo Rail network instead of Greek towns.
+- **More practice**: 11 → 28 exercises and 16 → 40 quiz questions. Module 12 is now 7 lessons, about 4 h 30 min
+  (was 3 h 10 min); 7,700 → 22,500 words.
+
 ## 1.13.0 · 2026-11-30
 
 Module 11, *Pythonic code*, rewritten in the same style.

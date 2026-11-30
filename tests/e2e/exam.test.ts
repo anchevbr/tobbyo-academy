@@ -46,7 +46,7 @@ test('take the exam, pass, issue a certificate and verify it', async () => {
   assert.equal(await page.locator('h3.exam-part').count(), 3);
   assert.match(await page.locator('[data-exam-clock]').textContent() ?? '', /^(59|60):\d\d$/);
   assert.deepEqual(await page.evaluate(audit), [], 'the running exam passes the accessibility rules');
-  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(400); // let colour transitions finish before measuring contrast
   assert.deepEqual(await page.evaluate(audit), [], 'and in the dark theme');
   await page.emulateMedia({ colorScheme: 'light' });
   const right = await rightAnswers(page);
@@ -79,7 +79,7 @@ test('take the exam, pass, issue a certificate and verify it', async () => {
   assert.match(await page.locator('[data-cert-status]').textContent() ?? '', /^Valid certificate/);
   assert.match(await page.locator('[data-cert-note]').textContent() ?? '', /not an accredited academic qualification/);
   assert.deepEqual(await page.evaluate(audit), [], 'the certificate passes the accessibility rules');
-  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(400); // let colour transitions finish before measuring contrast
   assert.deepEqual(await page.evaluate(audit), [], 'and in the dark theme');
   const id = await page.locator('[data-cert-id]').textContent();
   assert.match(id ?? '', /^TA-/);

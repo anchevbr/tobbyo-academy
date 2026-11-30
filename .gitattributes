@@ -1,0 +1,9 @@
+# Line endings that each kind of script needs, whichever computer it is checked out on.
+* text=auto
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.sh text eol=lf
+*.command text eol=lf
+*.woff binary
+*.png binary
+*.webp binary

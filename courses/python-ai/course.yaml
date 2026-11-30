@@ -1,0 +1,227 @@
+# Tobbyo Academy · Python and AI
+# Every lesson is listed here with its estimated learning time (reading, examples and exercises).
+# A lesson appears on the site once its Markdown file exists with status: published.
+id: python-ai
+status: published
+title: "Python and AI: from first line to neural network"
+short: Python & AI
+description: "A free course from Tobbyo Academy, about 58 hours from beginner to advanced. Learn Python, then build machine learning and neural networks from scratch, in your browser."
+summary: "Start with your first line of code and finish by building a neural network by hand. Every example and exercise runs in your browser: no installation, no account, no cost."
+level: Beginner to advanced
+thumbnail:
+  number: 1
+  tagline: From first line to neural network
+  motif: network
+audience:
+  - "Complete beginners who have never written code"
+  - "People who know a little programming and want a structured path"
+  - "Professionals who want to understand how AI systems actually work"
+outcomes:
+  - "Write clear, tested Python programs of a few hundred lines"
+  - "Read and fix errors with confidence"
+  - "Work with files, data formats and the standard library"
+  - "Design programs with functions, classes and modules"
+  - "Analyse data with NumPy"
+  - "Build, train and evaluate machine learning models from scratch, including a neural network"
+  - "Explain how modern language models work, and use AI responsibly"
+certificate:
+  title: Certificate of completion
+  note: "Issued free by Tobbyo Academy to learners who pass the final exam: 40 questions in 60 minutes, with a pass mark of 70%. Each certificate has an ID and a page where anyone can verify it. It is not an accredited academic qualification."
+  open: true
+
+parts:
+  - id: p1
+    title: Python foundations
+    summary: "From your first program to writing your own functions: values, decisions, loops, collections and functions."
+    modules:
+      - id: m01
+        title: Getting started
+        summary: "Write and run your first programs, use Python as a calculator, and learn to read what Python tells you when something goes wrong."
+        lessons:
+          - { id: welcome, title: "Welcome to the course", minutes: 15 }
+          - { id: first-program, title: "Your first program", minutes: 25 }
+          - { id: when-things-go-wrong, title: "When things go wrong", minutes: 25 }
+          - { id: python-as-a-calculator, title: "Python as a calculator", minutes: 30 }
+          - { id: checkpoint-mission-briefing, title: "Checkpoint: mission briefing", minutes: 25 }
+      - id: m02
+        title: Values and variables
+        summary: "Store values under names, work with numbers and text, format output and read input."
+        lessons:
+          - { id: variables, title: "Variables: giving values names", minutes: 30 }
+          - { id: numbers, title: "Whole numbers and decimals", minutes: 30 }
+          - { id: strings, title: "Text and strings", minutes: 30 }
+          - { id: string-operations, title: "Working with strings", minutes: 35 }
+          - { id: f-strings, title: "Formatting with f-strings", minutes: 30 }
+          - { id: types-and-input, title: "Types, conversion and input", minutes: 35 }
+          - { id: checkpoint-receipt-printer, title: "Checkpoint: receipt printer", minutes: 30 }
+      - id: m03
+        title: Making decisions
+        summary: "Compare values and let your programs choose what to do with if, elif and else."
+        lessons:
+          - { id: booleans-and-comparisons, title: "True, False and comparisons", minutes: 30 }
+          - { id: if-else, title: "if and else", minutes: 30 }
+          - { id: elif, title: "Choosing between many options", minutes: 30 }
+          - { id: and-or-not, title: "Combining conditions", minutes: 30 }
+          - { id: truthiness-and-pitfalls, title: "Truthiness and common pitfalls", minutes: 25 }
+          - { id: checkpoint-ticket-machine, title: "Checkpoint: ticket machine", minutes: 35 }
+      - id: m04
+        title: Repetition
+        summary: "Repeat work with while and for loops, and learn the patterns that solve most looping problems."
+        lessons:
+          - { id: while-loops, title: "while loops", minutes: 30 }
+          - { id: for-loops-and-range, title: "for loops and range", minutes: 30 }
+          - { id: looping-over-text, title: "Looping over text", minutes: 25 }
+          - { id: break-and-continue, title: "break, continue and loop else", minutes: 30 }
+          - { id: nested-loops, title: "Loops inside loops", minutes: 30 }
+          - { id: loop-patterns, title: "Counting, summing and searching", minutes: 25 }
+          - { id: checkpoint-guessing-game, title: "Checkpoint: guessing game", minutes: 30 }
+      - id: m05
+        title: Collections
+        summary: "Hold many values at once with lists, tuples, dictionaries and sets, and build them with comprehensions."
+        lessons:
+          - { id: lists, title: "Lists", minutes: 35 }
+          - { id: list-methods, title: "Changing and sorting lists", minutes: 35 }
+          - { id: tuples-and-unpacking, title: "Tuples and unpacking", minutes: 25 }
+          - { id: dictionaries, title: "Dictionaries", minutes: 40 }
+          - { id: sets, title: "Sets", minutes: 25 }
+          - { id: comprehensions, title: "Comprehensions", minutes: 35 }
+          - { id: choosing-a-collection, title: "Choosing the right collection", minutes: 20 }
+          - { id: checkpoint-inventory, title: "Checkpoint: inventory manager", minutes: 35 }
+      - id: m06
+        title: Functions
+        summary: "Package logic into reusable, well-named functions, and meet scope, higher-order functions and recursion."
+        lessons:
+          - { id: defining-functions, title: "Defining functions", minutes: 30 }
+          - { id: parameters-and-return, title: "Parameters and return values", minutes: 35 }
+          - { id: default-and-keyword-arguments, title: "Default and keyword arguments", minutes: 30 }
+          - { id: scope, title: "Scope: where names live", minutes: 25 }
+          - { id: functions-as-values, title: "Functions as values", minutes: 30 }
+          - { id: recursion, title: "Recursion", minutes: 30 }
+          - { id: writing-good-functions, title: "Writing good functions", minutes: 20 }
+          - { id: checkpoint-gradebook, title: "Checkpoint: grade book", minutes: 40 }
+
+  - id: p2
+    title: Python for real work
+    summary: "The skills that turn scripts into dependable programs: errors and testing, files and data formats, the standard library, classes, idiomatic Python and algorithms."
+    modules:
+      - id: m07
+        title: Errors, debugging and testing
+        summary: "Read tracebacks, handle and raise exceptions, debug systematically and test your code."
+        lessons:
+          - { id: reading-tracebacks, title: "Reading tracebacks", minutes: 25 }
+          - { id: exceptions, title: "Handling exceptions", minutes: 35 }
+          - { id: raising-errors, title: "Raising your own errors", minutes: 25 }
+          - { id: debugging-strategies, title: "Debugging strategies", minutes: 30 }
+          - { id: testing-with-assert, title: "Testing your code", minutes: 35 }
+          - { id: checkpoint-bug-hunt, title: "Checkpoint: bug hunt", minutes: 35 }
+      - id: m08
+        title: Files and data formats
+        summary: "Read and write files, and work with CSV and JSON, the formats most real data arrives in."
+        lessons:
+          - { id: text-files, title: "Reading and writing text files", minutes: 35 }
+          - { id: with-and-paths, title: "with blocks and file paths", minutes: 25 }
+          - { id: csv, title: "CSV data", minutes: 35 }
+          - { id: json, title: "JSON data", minutes: 35 }
+          - { id: checkpoint-log-analyser, title: "Checkpoint: log analyser", minutes: 40 }
+      - id: m09
+        title: The standard library
+        summary: "Use the modules that come with Python: math, random, dates and times, collections, itertools and functools."
+        lessons:
+          - { id: modules-and-imports, title: "Modules and imports", minutes: 25 }
+          - { id: math-and-random, title: "math and random", minutes: 30 }
+          - { id: dates-and-times, title: "Dates and times", minutes: 35 }
+          - { id: collections-module, title: "Counter, defaultdict and deque", minutes: 35 }
+          - { id: itertools-and-functools, title: "itertools and functools", minutes: 30 }
+          - { id: checkpoint-scheduler, title: "Checkpoint: meeting scheduler", minutes: 35 }
+      - id: m10
+        title: Object-oriented programming
+        summary: "Model the world with classes: objects, methods, special methods, inheritance, composition and data classes."
+        lessons:
+          - { id: classes-and-objects, title: "Classes and objects", minutes: 35 }
+          - { id: methods-and-state, title: "Methods and state", minutes: 35 }
+          - { id: special-methods, title: "Special methods", minutes: 30 }
+          - { id: inheritance, title: "Inheritance and composition", minutes: 35 }
+          - { id: dataclasses, title: "Data classes", minutes: 25 }
+          - { id: checkpoint-bank-system, title: "Checkpoint: bank account system", minutes: 45 }
+      - id: m11
+        title: Pythonic code
+        summary: "Write Python the way experienced developers do: generators, comprehensions, decorators, type hints and readable style."
+        lessons:
+          - { id: iterators-and-generators, title: "Iterators and generators", minutes: 35 }
+          - { id: advanced-comprehensions, title: "Advanced comprehensions", minutes: 25 }
+          - { id: lambda-map-filter, title: "lambda, map and filter", minutes: 25 }
+          - { id: decorators, title: "Decorators", minutes: 35 }
+          - { id: type-hints, title: "Type hints", minutes: 25 }
+          - { id: style-and-readability, title: "Style and readability", minutes: 20 }
+          - { id: checkpoint-pipeline, title: "Checkpoint: data pipeline", minutes: 35 }
+      - id: m12
+        title: Algorithms and complexity
+        summary: "Think like a computer scientist: searching, sorting, Big O, stacks, queues and graph search."
+        lessons:
+          - { id: thinking-in-algorithms, title: "Thinking in algorithms", minutes: 25 }
+          - { id: searching, title: "Searching", minutes: 30 }
+          - { id: sorting, title: "Sorting algorithms", minutes: 35 }
+          - { id: big-o, title: "Big O notation", minutes: 30 }
+          - { id: stacks-queues-recursion, title: "Stacks, queues and recursion", minutes: 30 }
+          - { id: checkpoint-route-finder, title: "Checkpoint: route finder", minutes: 40 }
+
+  - id: p3
+    title: Data and AI
+    summary: "From arrays to neural networks: NumPy, data analysis, machine learning, neural networks built by hand, language models and responsible AI, ending with a capstone project and the final exam."
+    modules:
+      - id: m13
+        title: Numerical Python with NumPy
+        summary: "Arrays, vectorised maths, masks and statistics: the foundation of almost all data science in Python."
+        lessons:
+          - { id: arrays, title: "NumPy arrays", minutes: 35 }
+          - { id: vectorised-maths, title: "Vectorised maths", minutes: 30 }
+          - { id: indexing-and-masks, title: "Indexing, slicing and masks", minutes: 30 }
+          - { id: statistics, title: "Statistics with NumPy", minutes: 30 }
+          - { id: checkpoint-sensor-data, title: "Checkpoint: sensor data", minutes: 35 }
+      - id: m14
+        title: Working with data
+        summary: "Load, clean, explore and summarise real-looking datasets, and present what you find honestly."
+        lessons:
+          - { id: tabular-data, title: "Tabular data", minutes: 30 }
+          - { id: cleaning-data, title: "Cleaning data", minutes: 35 }
+          - { id: exploring-data, title: "Exploring and summarising", minutes: 30 }
+          - { id: showing-data, title: "Showing data clearly", minutes: 25 }
+          - { id: checkpoint-dataset-report, title: "Checkpoint: dataset report", minutes: 40 }
+      - id: m15
+        title: Machine learning foundations
+        summary: "What learning from data means, linear regression and gradient descent by hand, evaluation and overfitting."
+        lessons:
+          - { id: what-is-learning, title: "What does it mean for a machine to learn?", minutes: 25 }
+          - { id: linear-regression, title: "Linear regression by hand", minutes: 40 }
+          - { id: gradient-descent, title: "Gradient descent", minutes: 40 }
+          - { id: train-test-evaluation, title: "Training, testing and evaluation", minutes: 35 }
+          - { id: overfitting, title: "Overfitting and generalisation", minutes: 30 }
+          - { id: checkpoint-price-predictor, title: "Checkpoint: price predictor", minutes: 40 }
+      - id: m16
+        title: Classification and neural networks
+        summary: "Classify with logistic regression and nearest neighbours, measure what matters, then build and train a neural network from scratch."
+        lessons:
+          - { id: classification, title: "Classification and logistic regression", minutes: 40 }
+          - { id: metrics, title: "Accuracy, precision and recall", minutes: 30 }
+          - { id: k-nearest-neighbours, title: "k-nearest neighbours", minutes: 30 }
+          - { id: neurons-and-layers, title: "Neurons and layers", minutes: 35 }
+          - { id: backpropagation, title: "Training a network: backpropagation", minutes: 45 }
+          - { id: checkpoint-digit-recogniser, title: "Checkpoint: digit recogniser", minutes: 45 }
+      - id: m17
+        title: Language and modern AI
+        summary: "Turn text into numbers, build sentiment models and embeddings, and understand how language models and attention work, and how to use AI responsibly."
+        lessons:
+          - { id: text-as-data, title: "Text as data", minutes: 30 }
+          - { id: bag-of-words, title: "Bag of words and sentiment", minutes: 35 }
+          - { id: embeddings, title: "Embeddings and similarity", minutes: 35 }
+          - { id: language-models, title: "Language models, from n-grams to transformers", minutes: 40 }
+          - { id: attention, title: "Attention, explained", minutes: 35 }
+          - { id: using-ai-responsibly, title: "Using AI responsibly", minutes: 30 }
+      - id: m18
+        title: Capstone and final exam
+        summary: "Plan, build and evaluate a complete machine learning project, then prepare for the final exam."
+        lessons:
+          - { id: capstone-brief, title: "Capstone: the brief", minutes: 20 }
+          - { id: capstone-build, title: "Capstone: build and evaluate", minutes: 90 }
+          - { id: capstone-review, title: "Capstone: review and reflect", minutes: 25 }
+          - { id: final-exam-preparation, title: "Preparing for the final exam", minutes: 25 }

@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Audit dependencies (high and critical)
+        run: npm audit --audit-level=high --omit=dev
+      - name: Type check
+        run: npm run typecheck
+      - name: Verify lessons and exam banks (solutions pass, starters fail, examples run, exam answers checked)
+        run: |
+          python3 -m pip install --quiet pyyaml numpy
+          npm run verify
+      - name: Build (production) and unit + integration tests
+        run: npm test
+      - name: Build (preview)
+        run: npm run build:preview
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end and accessibility tests
+        run: npm run test:e2e
+      - name: Content status must be current
+        run: npm run status && git diff --exit-code docs/CONTENT-STATUS.md
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: reports/
+          retention-days: 14
+
+  # Deployment is deliberately not automated: restart the Docker Manager project (see docs/DEPLOYMENT.md).

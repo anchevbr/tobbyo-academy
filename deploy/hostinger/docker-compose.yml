@@ -1,0 +1,70 @@
+# Hostinger Docker Manager project "tobbyo-academy" (VPS srv2213720, the same server as tobbyo.com).
+#
+# The container fetches this private repository with a read-only GitHub token, builds the Academy and serves it on
+# port 8080 inside the shared Docker network "tobbyo-edge". It publishes no port: the Caddy of the "tobbyo" project
+# (tobbyo-website, deploy/hostinger/docker-compose.yml) joins the same network, holds the HTTPS certificate for
+# academy.tobbyo.com and forwards to tobbyo-academy:8080. Either project can be started first.
+# To deploy a new version: restart the project (it fetches GIT_REF again and rebuilds; about a minute).
+# If an update fails to fetch or build, the previous build keeps being served.
+#
+# Environment variables (hPanel → VPS → Docker Manager → tobbyo-academy):
+#   GITHUB_TOKEN   fine-grained token, Contents: read-only, only anchevbr/tobbyo-academy (secret)
+#   GIT_REF        branch or commit to deploy (default main)
+#   SITE_ACCESS    private (login required, default, like tobbyo.com before launch) or public
+#   SITE_USER, SITE_PASSWORD   the login while private (the same as tobbyo.com's); without a password only "Opening soon" is shown (secret)
+services:
+  academy:
+    image: node:22-alpine
+    working_dir: /srv
+    environment:
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GIT_REF: ${GIT_REF:-main}
+      SITE_URL: https://academy.tobbyo.com
+      MAIN_SITE_URL: https://tobbyo.com
+      BUILD_MODE: production
+      HOST: 0.0.0.0
+      PORT: "8080"
+      DATA_DIR: /data
+      RUN_AS_UID: "1000"
+      TRUST_PROXY: "true"
+      SITE_ACCESS: ${SITE_ACCESS:-private}
+      SITE_USER: ${SITE_USER:-}
+      SITE_PASSWORD: ${SITE_PASSWORD:-}
+    entrypoint:
+      - sh
+      - -c
+      - |
+        closed() { exec node -e "require('http').createServer((q,s)=>{s.writeHead(q.url==='/healthz'?200:503,{'content-type':'text/html; charset=utf-8','retry-after':'600','x-robots-tag':'noindex'});s.end('<!doctype html><title>Tobbyo Academy</title><body style=\"margin:0;min-height:100vh;display:grid;place-items:center;background:#15171C;color:#F4F0EA;font:16px system-ui\"><p>TOBBYO ACADEMY · Opening soon</p>')}).listen(8080,'0.0.0.0')"; }
+        if [ -z "$$GITHUB_TOKEN" ] && [ ! -f /srv/repo/dist/index.html ]; then echo "GITHUB_TOKEN is not set: serving the holding page"; closed; fi
+        apk add --no-cache git >/dev/null 2>&1 || true
+        AUTH="Authorization: Basic $$(printf 'x-access-token:%s' "$$GITHUB_TOKEN" | base64 | tr -d '\n')"
+        update() {
+          [ -d /srv/repo/.git ] || git -c http.extraHeader="$$AUTH" clone --quiet https://github.com/anchevbr/tobbyo-academy.git /srv/repo || return 1
+          cd /srv/repo || return 1
+          git -c http.extraHeader="$$AUTH" fetch --quiet origin "$$GIT_REF" || return 1
+          git checkout --quiet --force FETCH_HEAD || return 1
+          echo "Building $$(git rev-parse --short HEAD)"
+          npm install --no-audit --no-fund --loglevel=error || return 1
+          node tools/build.ts || return 1
+        }
+        if update; then echo "Update complete"; else echo "Update failed: serving the previous build if there is one"; fi
+        cd /srv/repo 2>/dev/null && [ -f dist/index.html ] || closed
+        mkdir -p /data && chown -R 1000:1000 /data
+        exec node server/server.ts
+    volumes:
+      - app:/srv
+      - data:/data
+    networks:
+      edge:
+        aliases:
+          - tobbyo-academy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+networks:
+  edge:
+    name: tobbyo-edge
+volumes:
+  app:
+  # Exam attempts and certificates (academy/). Back it up: certificates must stay verifiable.
+  data:

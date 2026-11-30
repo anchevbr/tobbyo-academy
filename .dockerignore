@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-preview
+.dev
+.cache
+data
+reports
+test-results
+.git
+.env

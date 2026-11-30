@@ -1,0 +1,37 @@
+{
+  "name": "tobbyo-academy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tobbyo Academy: free, interactive courses where learners write and run real Python in the browser. Served at academy.tobbyo.com.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "node tools/dev.ts",
+    "build": "node tools/build.ts",
+    "build:preview": "BUILD_MODE=preview node tools/build.ts",
+    "start": "node server/server.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "verify": "python3 tools/verify.py",
+    "test": "npm run build && node --test tests/unit/*.test.ts tests/integration/*.test.ts",
+    "test:unit": "node --test tests/unit/*.test.ts",
+    "test:integration": "node --test tests/integration/*.test.ts",
+    "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.test.ts",
+    "status": "node tools/status.ts",
+    "check": "npm run typecheck && npm run verify && npm test && npm run test:e2e && npm run status"
+  },
+  "dependencies": {
+    "highlight.js": "^11.12.0",
+    "marked": "^18.0.10",
+    "pyodide": ">=0.27.0",
+    "yaml": "^2.9.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.63.0",
+    "typescript": "^6.0.3"
+  }
+}

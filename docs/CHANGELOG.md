@@ -3,6 +3,22 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.13.0 · 2026-11-30
+
+Module 11, *Pythonic code*, rewritten in the same style.
+
+- **Everyday pictures for advanced ideas**: a vending machine and a recipe that pauses for generators, a factory belt
+  for `map` and `filter`, "has anyone got a pencil?" for `any` and `all`, a phone case for decorators, jar labels for
+  type hints (a promise, not a lock) and messy handwriting for style.
+- Two-loop and nested comprehensions are traced in tables; `zip(*rows)` transposes a table, ready for Part 3.
+  Decorators are built up from functions-as-values, with `**kwargs` introduced properly, a hand-made `@cache`,
+  settings layers and stacking. Type hints cover collections, `X | None`, `Iterable`, `Iterator` and `Callable`,
+  and show exactly why `half("4")` still fails. Style covers PEP 8, names, magic numbers, Pythonic patterns,
+  comments that explain why, and early returns.
+- **More practice**: 11 → 25 exercises and 20 → 39 quiz questions. The pipeline checkpoint now starts with a car-wash
+  picture, a walk through the data (with the answers worked out by hand first) and two warm-ups. The league table no
+  longer uses Greek towns. Module 11 is now about 4 h 15 min (was 3 h 20 min); 8,000 → 19,500 words.
+
 ## 1.12.0 · 2026-11-30
 
 Module 10, *Object-oriented programming*, rewritten in the same style.

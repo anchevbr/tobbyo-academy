@@ -1,95 +1,180 @@
 ---
 title: Advanced comprehensions
 status: published
-description: Write comprehensions with several for clauses, flatten and transpose nested data, combine conditions, use the walrus operator, and know when a loop reads better.
+description: Write comprehensions with two for clauses, flatten nested lists, build grids with comprehensions inside comprehensions, turn rows into columns with zip, and know when a loop is clearer.
 objectives:
-  - "Write comprehensions with nested for clauses"
-  - "Flatten and transpose nested lists"
-  - "Use conditional expressions and the walrus operator inside comprehensions, with restraint"
+  - "Write a comprehension with two for clauses, and know the order they run in"
+  - "Flatten a list of lists with one comprehension"
+  - "Build a grid with a comprehension inside a comprehension"
+  - "Turn rows into columns with zip(*rows)"
+  - "Choose a normal loop when a comprehension gets hard to read"
 ---
-You met comprehensions in Module 5. They have a few more tricks, and these come up constantly in data work.
+In Module 5, comprehensions built a new list from **one** collection: `[n * n for n in numbers]`. In Module 4, nested loops went through **two** things at once: every row and every seat, every shirt and every pair of trousers.
 
-## Several for clauses
+A comprehension can do that too. In this lesson you will learn comprehensions with two loops, and comprehensions inside comprehensions. They are short and powerful, and they appear everywhere in data work. But they can also become puzzles, so you will also learn when to stop and write a normal loop instead.
 
-A comprehension can contain more than one `for`. They nest in the order written, exactly as the equivalent loops would:
+## Two for clauses
 
-```python run
-sizes = ["S", "M", "L"]
-colours = ["red", "blue"]
-print([f"{s}-{c}" for s in sizes for c in colours])
-
-# the same as:
-result = []
-for s in sizes:
-    for c in colours:
-        result.append(f"{s}-{c}")
-print(result)
-```
-
-## Flattening
-
-The most common use: turning a list of lists into one flat list.
+A comprehension can have **more than one** `for`. Here is every outfit from Module 4, in one line:
 
 ```python run
-modules = [["variables", "numbers"], ["if-else", "elif"], ["lists"]]
-lessons = [lesson for module in modules for lesson in module]
-print(lessons)
+shirts = ["red", "blue"]
+trousers = ["jeans", "shorts", "skirt"]
+outfits = [f"{s} + {t}" for s in shirts for t in trousers]
+print(outfits)
+print(len(outfits))
 ```
 
-Read it as: "for each module, for each lesson in that module, keep the lesson".
-
-## Nested comprehensions
-
-A comprehension can be the expression **inside** another one. That builds nested structures, such as a grid:
+The `for` clauses run in the **same order as nested loops written from top to bottom**: the first `for` is the outer loop, the second is the inner loop. So it is exactly the same as:
 
 ```python run
-grid = [[row * 3 + col for col in range(3)] for row in range(3)]
-print(grid)
-
-transposed = [[row[i] for row in grid] for i in range(3)]   # rows become columns
-print(transposed)
-print([list(col) for col in zip(*grid)])                     # the same, with zip
+shirts = ["red", "blue"]
+trousers = ["jeans", "shorts", "skirt"]
+outfits = []
+for s in shirts:
+    for t in trousers:
+        outfits.append(f"{s} + {t}")
+print(outfits)
 ```
 
-`zip(*grid)` unpacks the rows as separate arguments to `zip`, which then pairs up their first items, their second items, and so on: a neat transpose.
+A good way to read a two-loop comprehension: cover the expression at the front, and read the `for`s from left to right as if they were indented loops.
 
-## Conditions in both places
-
-A filter (`if` at the end) and a choice (`if … else` at the front) can appear together:
+Let us trace a small one exactly:
 
 ```python run
-scores = {"Ada": 92, "Alan": 48, "Grace": 77, "Linus": None}
-results = {name: ("pass" if s >= 50 else "fail") for name, s in scores.items() if s is not None}
-print(results)
+print([x * y for x in range(1, 3) for y in range(1, 3)])
 ```
 
-## The walrus operator
+| x (outer) | y (inner) | x * y |
+|---|---|---|
+| 1 | 1 | 1 |
+| 1 | 2 | 2 |
+| 2 | 1 | 2 |
+| 2 | 2 | 4 |
 
-`:=` assigns a value **inside** an expression. In a comprehension it lets you compute something once, test it, and keep it:
+The result is `[1, 2, 2, 4]`. For each `x`, every `y` is used before `x` moves on.
+
+An `if` can be added at the end, as before. This lists the pairs of dice that add up to 7, from Module 4:
 
 ```python run
-raw = ["  12", "x", "7 ", "", "30"]
-numbers = [n for text in raw if (n := text.strip()).isdigit()]
-print(numbers)
-print([int(n) for text in raw if (n := text.strip()).isdigit()])
+pairs = [(a, b) for a in range(1, 7) for b in range(1, 7) if a + b == 7]
+print(pairs)
 ```
 
-It is called the walrus operator because `:=` looks like a walrus lying on its side. Use it sparingly; it is easy to make a line too clever.
+## Flattening a list of lists
 
-## Know when to stop
+Data often comes as a list of lists: the students in each class, the scores of each game. To get **one** flat list of everything, use two `for`s: the outer one goes through the inner lists, and the inner one through their items:
 
-This is a valid comprehension:
-
-```python
-result = [x * y for x in range(10) if x % 2 for y in range(x) if (x + y) % 3 == 0]
+```python run
+classes = [["Mia", "Leo"], ["Priya"], ["Omar", "Zara", "Ken"]]
+everyone = [name for group in classes for name in group]
+print(everyone)
 ```
 
-But hardly anyone can read it at a glance. If a comprehension needs more than two clauses, or you have to pause to understand it, write a loop. Clear beats clever.
+Read it as "**name**, for each **group** in classes, for each **name** in that group". The order of the `for`s matters: `group` must be defined (in the first `for`) before the second `for` can use it.
 
-````exercise
+The same works for a dictionary of lists. Here, every departure of every train line, as (time, line) pairs, sorted by time:
+
+```python run
+timetable = {
+    "Intercity": ["07:00", "10:00"],
+    "Local": ["06:30", "07:15", "08:00"],
+}
+departures = sorted([(time, line) for line, times in timetable.items() for time in times])
+print(departures)
+```
+
+## A comprehension inside a comprehension
+
+A comprehension can also be the **expression** of another comprehension. Then the result is a list of lists: a grid. Here is a multiplication table, as rows:
+
+```python run
+table = [[row * col for col in range(1, 5)] for row in range(1, 4)]
+for line in table:
+    print(line)
+```
+
+Read it from the outside: "for each **row** from 1 to 3, make a list: `[row * col for col in range(1, 5)]`". The **inner** comprehension builds one row; the **outer** one builds a row for each row number.
+
+Notice the difference between these two:
+
+| Code | Result |
+|---|---|
+| `[a * b for a in A for b in B]` | one **flat** list |
+| `[[a * b for b in B] for a in A]` | a list of **lists** (a grid) |
+
+The brackets show the shape: two `for`s inside one pair of brackets make one flat list; a bracketed comprehension inside another makes a list of rows.
+
+A grid comprehension can make choices for each cell, like the cinema seats in Module 4:
+
+```python run
+taken = {"1C", "3A"}
+seats = [["--" if f"{r}{s}" in taken else f"{r}{s}" for s in "ABCD"] for r in range(1, 4)]
+for row in seats:
+    print(" ".join(row))
+```
+
+## Rows into columns: zip(*rows)
+
+A table is a list of **rows**. Sometimes you need its **columns** instead: all the first values together, all the second values together. You know `zip` from Module 5, and the star that unpacks a list into separate arguments from Module 6. Together, they **transpose** a table, turning rows into columns:
+
+```python run
+rows = [
+    ["Mia", 72, 88],
+    ["Leo", 45, 60],
+    ["Priya", 90, 95],
+]
+columns = list(zip(*rows))
+print(columns)
+
+names, test1, test2 = columns
+print(sum(test1) / len(test1))
+```
+
+`zip(*rows)` is the same as `zip(["Mia", 72, 88], ["Leo", 45, 60], ["Priya", 90, 95])`: it takes the first item of each row, then the second item of each, and so on. In maths, swapping the rows and the columns of a table is called **transposing**, and you will meet it again in Part 3, where data tables are everywhere.
+
+## Dictionary and set comprehensions, again
+
+Everything here works for dictionaries and sets too:
+
+```python run
+words = ["hi", "hello", "hey"]
+print({w: len(w) for w in words})
+
+grid = [[1, 2], [2, 3], [3, 1]]
+print({n for row in grid for n in row})
+```
+
+The second one flattens the grid **and** removes duplicates, by using set brackets.
+
+## When to stop
+
+A comprehension is great when it reads like one clear sentence. But this one is legal Python:
+
+```text
+result = [cell.upper() if len(cell) > 2 else cell for row in table if row for cell in row if cell]
+```
+
+Can you tell, at a glance, what it does? Most people cannot. When a comprehension needs a moment of puzzling, rewrite it as a normal loop, with names and maybe a comment. A rule of thumb many programmers use: **at most two `for`s and one `if`**, and the whole thing fits comfortably on one line.
+
+Code is read many more times than it is written. A few extra lines that anyone can understand are better than one clever line that nobody can.
+
+## Common mistakes
+
+**The `for`s in the wrong order.** `[name for name in group for group in classes]` fails, because `group` is used before it exists. Write them in the same order as nested loops.
+
+**Mixing up a flat list and a grid.** Two `for`s in one comprehension give a flat list. A comprehension inside another gives a list of lists.
+
+**Forgetting the star in `zip(*rows)`.** `zip(rows)` makes one-item tuples. The star unpacks the rows as separate arguments.
+
+**Comprehensions that are too clever.** If it takes thinking to read, use a loop.
+
+## Your turn
+
+```exercise
 title: Flatten the timetable
 prompt: |
-  `timetable` maps each line to its list of departure times. Using **one** list comprehension, build `departures`: a list of `(time, line)` tuples for every departure, sorted by time. Then print the first three.
+  `timetable` maps each line to its list of departure times. Using **one** list comprehension, build `departures`: a list of `(time, line)` tuples for every departure, sorted by time. Then print the first three:
 
   `[('06:30', 'Suburban'), ('07:00', 'Intercity'), ('07:15', 'Suburban')]`
 starter: |
@@ -112,9 +197,9 @@ tests: |
   check(output.strip() == "[('06:30', 'Suburban'), ('07:00', 'Intercity'), ('07:15', 'Suburban')]", "Print the first three departures.")
   check(source.count(" for ") >= 2 and "append" not in source, "Build the list with a single comprehension with two for clauses.")
 hints:
-  - "Loop over `timetable.items()` to get each line and its times, then over the times."
-  - "`sorted([(time, line) for line, times in timetable.items() for time in times])`"
-````
+  - "Loop over timetable.items() to get each line and its times, then over the times."
+  - "sorted([(time, line) for line, times in timetable.items() for time in times])"
+```
 
 ````exercise
 title: Seat matrix
@@ -138,11 +223,76 @@ tests: |
   check(output_lines == ["1A 1B -- 1D", "2A 2B 2C 2D", "-- 3B 3C --", "4A 4B 4C 4D"], "The seat map should be printed as shown.")
   check(defined("seats") and len(seats) == 4 and all(len(r) == 4 for r in seats), "seats should be a list of 4 rows of 4 labels.")
 hints:
-  - "The inner comprehension builds one row: `[... for s in \"ABCD\"]`; the outer one repeats it for each row number."
-  - "Choose the label with a conditional expression: `\"--\" if label in taken else label`."
+  - "The inner comprehension builds one row: [... for s in \"ABCD\"]; the outer one repeats it for each row number."
+  - "Choose the label with a conditional expression: \"--\" if label in taken else label."
 ````
 
+```exercise
+title: Test averages by column
+prompt: |
+  Each row of `results` is a student's name followed by their scores in three tests. Use `zip(*results)` to turn the rows into columns, and print the average of each test, with one decimal, using a comprehension:
+
+  `[69.0, 81.0, 74.0]`
+starter: |
+  results = [
+      ["Mia", 72, 88, 70],
+      ["Leo", 45, 60, 58],
+      ["Priya", 90, 95, 94],
+  ]
+solution: |
+  results = [
+      ["Mia", 72, 88, 70],
+      ["Leo", 45, 60, 58],
+      ["Priya", 90, 95, 94],
+  ]
+  columns = list(zip(*results))
+  scores = columns[1:]
+  print([round(sum(t) / len(t), 1) for t in scores])
+tests: |
+  check(output.strip() == "[69.0, 81.0, 74.0]", "The program should print [69.0, 81.0, 74.0]")
+  check("zip(*" in source.replace(" ", ""), "Use zip(*results) to get the columns.")
+hints:
+  - "zip(*results) gives the columns: the names, then each test's scores."
+  - "Leave out the first column (the names) with a slice: scores = columns[1:]."
+  - "[round(sum(t) / len(t), 1) for t in scores]"
+```
+
+```exercise
+title: Unique words of every line
+prompt: |
+  `lines` is a list of sentences. With **one** set comprehension, build `words`: the set of every different word in all the lines, in small letters. Then print how many different words there are, and the first five in alphabetical order:
+
+  `6` and `['and', 'cat', 'dog', 'ran', 'sat']`
+starter: |
+  lines = ["The cat sat", "The dog ran", "Cat and dog sat"]
+solution: |
+  lines = ["The cat sat", "The dog ran", "Cat and dog sat"]
+  words = {word.lower() for line in lines for word in line.split()}
+  print(len(words))
+  print(sorted(words)[:5])
+tests: |
+  check(defined("words") and isinstance(words, set) and words == {"the", "cat", "sat", "dog", "ran", "and"}, "words should be {'the', 'cat', 'sat', 'dog', 'ran', 'and'}.")
+  check(output_lines == ["6", "['and', 'cat', 'dog', 'ran', 'sat']"], "Print 6, then ['and', 'cat', 'dog', 'ran', 'sat'].")
+hints:
+  - "Two for clauses: for line in lines, then for word in line.split()."
+  - "Use curly brackets for a set, and word.lower() at the front."
+```
+
 ```quiz
+- q: "What does `print([x * y for x in range(1, 3) for y in range(1, 3)])` show?"
+  options:
+    - "`[1, 4]`"
+    - "`[1, 2, 2, 4]`"
+    - "`[[1, 2], [2, 4]]`"
+  answer: 1
+  explain: "For x = 1, y goes 1, 2; for x = 2, y goes 1, 2: 1, 2, 2, 4, in one flat list."
+- q: "What does `print({w: len(w) for w in [\"hi\", \"hello\"]})` show?"
+  options:
+    - "`{'hi': 2, 'hello': 5}`"
+    - "`[2, 5]`"
+    - "`{2, 5}`"
+  answer: 0
+  explain: "A dictionary comprehension: each word maps to its length."
 - q: "What is `[a + b for a in \"xy\" for b in \"12\"]`?"
   options:
     - "`['x1', 'x2', 'y1', 'y2']`"
@@ -156,19 +306,27 @@ hints:
     - "`[(1, 3), (2, 4)]`"
     - "`[1, 2, 3, 4]`"
   answer: 1
-  explain: "zip(*rows) pairs up the first items, then the second: a transpose."
-- q: "When should you rewrite a comprehension as a loop?"
+  explain: "zip(*rows) pairs the first items, then the second: the columns."
+- q: "When should you rewrite a comprehension as a normal loop?"
   options:
     - "Never"
-    - "When a reader would have to pause to understand it"
-    - "Whenever it has a condition"
+    - "When a reader would have to stop and puzzle over it"
+    - "Whenever it has an if"
   answer: 1
-  explain: "Comprehensions are for simple transformations; clarity comes first."
+  explain: "Comprehensions are for clear, simple transformations. Clarity comes first."
 ```
 
 ## Key ideas
 
-- Several `for` clauses nest in the order written; use them to flatten nested data.
-- A comprehension inside a comprehension builds nested structures; `zip(*rows)` transposes.
-- Filters go at the end, choices (`a if c else b`) at the front.
-- `:=` can compute-and-keep a value; use it and long comprehensions sparingly.
+- Several `for` clauses in one comprehension run like nested loops, in the order they are written. The result is one flat list.
+- `[x for group in groups for x in group]` flattens a list of lists.
+- A comprehension **inside** another builds a grid: `[[... for col in cols] for row in rows]`.
+- `zip(*rows)` turns rows into columns (a **transpose**).
+- Dictionary and set comprehensions work the same way.
+- Keep comprehensions readable: at most two `for`s and one `if`. Otherwise, write a loop.
+
+## New words
+
+- **Flatten**: turn a list of lists into one list with all the items.
+- **Nested comprehension**: a comprehension used as the expression of another comprehension.
+- **Transpose**: swap the rows and the columns of a table.

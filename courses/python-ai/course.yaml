@@ -166,15 +166,15 @@ parts:
           - { id: checkpoint-bank-system, title: "Checkpoint: bank account system", minutes: 50 }
       - id: m11
         title: Pythonic code
-        summary: "Write Python the way experienced developers do: generators, comprehensions, decorators, type hints and readable style."
+        summary: "Write Python the way experienced programmers do: generators, comprehensions, map and filter, decorators, type hints and a readable style."
         lessons:
           - { id: iterators-and-generators, title: "Iterators and generators", minutes: 35 }
-          - { id: advanced-comprehensions, title: "Advanced comprehensions", minutes: 25 }
-          - { id: lambda-map-filter, title: "lambda, map and filter", minutes: 25 }
+          - { id: advanced-comprehensions, title: "Advanced comprehensions", minutes: 35 }
+          - { id: lambda-map-filter, title: "lambda, map and filter", minutes: 35 }
           - { id: decorators, title: "Decorators", minutes: 35 }
-          - { id: type-hints, title: "Type hints", minutes: 25 }
-          - { id: style-and-readability, title: "Style and readability", minutes: 20 }
-          - { id: checkpoint-pipeline, title: "Checkpoint: data pipeline", minutes: 35 }
+          - { id: type-hints, title: "Type hints", minutes: 35 }
+          - { id: style-and-readability, title: "Style and readability", minutes: 35 }
+          - { id: checkpoint-pipeline, title: "Checkpoint: data pipeline", minutes: 45 }
       - id: m12
         title: Algorithms and complexity
         summary: "Think like a computer scientist: searching, sorting, Big O, stacks, queues and graph search."

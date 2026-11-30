@@ -155,14 +155,15 @@ parts:
           - { id: checkpoint-scheduler, title: "Checkpoint: meeting scheduler", minutes: 45 }
       - id: m10
         title: Object-oriented programming
-        summary: "Model the world with classes: objects, methods, special methods, inheritance, composition and data classes."
+        summary: "Model the world with your own types: classes and objects, methods and properties, special methods, inheritance, composition and data classes."
         lessons:
           - { id: classes-and-objects, title: "Classes and objects", minutes: 35 }
           - { id: methods-and-state, title: "Methods and state", minutes: 35 }
-          - { id: special-methods, title: "Special methods", minutes: 30 }
+          - { id: special-methods, title: "Special methods", minutes: 35 }
           - { id: inheritance, title: "Inheritance and composition", minutes: 35 }
-          - { id: dataclasses, title: "Data classes", minutes: 25 }
-          - { id: checkpoint-bank-system, title: "Checkpoint: bank account system", minutes: 45 }
+          - { id: dataclasses, title: "Data classes", minutes: 35 }
+          - { id: designing-with-objects, title: "Designing with objects", minutes: 35 }
+          - { id: checkpoint-bank-system, title: "Checkpoint: bank account system", minutes: 50 }
       - id: m11
         title: Pythonic code
         summary: "Write Python the way experienced developers do: generators, comprehensions, decorators, type hints and readable style."

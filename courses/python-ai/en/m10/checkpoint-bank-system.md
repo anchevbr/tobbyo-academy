@@ -1,20 +1,109 @@
 ---
 title: "Checkpoint: bank account system"
 status: published
-description: "Module 10 checkpoint: design accounts, a savings account with limits and interest, and a bank that transfers money safely, using classes, data classes, inheritance and custom exceptions."
+description: "Module 10 checkpoint: design accounts, a savings account with limits and interest, and a bank that moves money safely, using classes, data classes, inheritance, composition and custom exceptions."
 objectives:
-  - "Design a small system of cooperating classes"
-  - "Use inheritance for a specialised account and composition for the bank"
-  - "Keep money safe: validate every change and make transfers all-or-nothing"
+  - "Design a small system of classes that work together"
+  - "Use inheritance for a special kind of account, and composition for the bank"
+  - "Keep money safe: check every change, and make transfers all-or-nothing"
 ---
-Banking software is the classic example for object-oriented design, for a good reason: the rules are strict, the state must never become inconsistent, and mistakes cost real money. Your system will have three classes and two exceptions, each with one clear job:
+Banking software is the classic example for object-oriented design, for good reasons. The rules are strict, the data must **never** become inconsistent (money cannot appear from nowhere or disappear), and mistakes cost real money. In this checkpoint you will build a small bank, Tobbyo Bank, using everything from Module 10.
 
-- an `Entry` is one line in an account's history (a frozen data class);
-- an `Account` keeps a list of entries; its balance is **computed** from them, so it can never disagree with the history;
-- a `SavingsAccount` **is an** account with interest and a limit of three withdrawals per month;
-- a `Bank` **has** accounts and moves money between them.
+## The design
 
-## The system
+Start, as in the last lesson, with the things and their jobs:
+
+| Class | Its job | Kind |
+|---|---|---|
+| `Entry` | one line in an account's history: date, description, amount | a **frozen data class**: history never changes |
+| `Account` | an account with a history of entries | a normal class, protecting its rules |
+| `SavingsAccount` | an account **with** interest and a limit of 3 withdrawals a month | **inherits** from `Account`: it **is an** account |
+| `Bank` | holds the accounts and moves money between them | **composition**: a bank **has** accounts |
+| `InsufficientFunds`, `LimitReached` | the two ways a withdrawal can be refused | custom exceptions |
+
+### The balance is calculated, never stored
+
+Here is the most important design decision. An account does **not** keep its balance in an attribute that is changed by every deposit and withdrawal. Instead, it keeps the **list of entries**, the history, and the balance is a **property** that adds them up:
+
+```text
+entries:  +1800 (Salary)   -650 (Rent)   -500 (Transfer)
+balance:  1800 - 650 - 500 = 650
+```
+
+Why? If both a history and a separate balance were stored, a bug could one day change one without the other, and then they would disagree: which one is right? With the balance calculated from the history, there is only **one source of truth**, and the two can never disagree. You used the same idea for the step counter's `remaining` property.
+
+### All or nothing
+
+A transfer is two steps: take money out of one account, and put it into another. What if the first step fails, because there is not enough money? Then the second step must **not** happen, or money would appear from nowhere. So the bank does the step that can fail (the withdrawal) **first**. If it raises an error, the function stops there, and nothing has changed. This makes the transfer **all-or-nothing**: either both steps happen, or neither does.
+
+### Interest
+
+A savings account earns **interest**: the bank pays a small share of the balance, as a thank-you for keeping the money there. The rate is given **per year**, like 3%, but it is paid every month, so each month the account gets one twelfth: **balance × rate ÷ 12**. For €500 at 3% a year: 500 × 0.03 ÷ 12 = €1.25 for the month.
+
+## Warm-up: a history and a balance
+
+```exercise
+title: Entries and a balance
+prompt: |
+  Build the heart of the design first:
+
+  - a frozen data class `Entry` with the fields `date` (str), `description` (str) and `amount` (float);
+  - a class `Account` with `number` and `owner`, and an empty list `entries`;
+  - `deposit(amount, date, description="Deposit")`, which appends an `Entry` with a positive amount (and raises `ValueError` if the amount is not positive);
+  - a property `balance`: the sum of all the entry amounts, rounded to 2 decimals.
+starter: |
+  from dataclasses import dataclass
+solution: |
+  from dataclasses import dataclass
+
+
+  @dataclass(frozen=True)
+  class Entry:
+      date: str
+      description: str
+      amount: float
+
+
+  class Account:
+      def __init__(self, number, owner):
+          self.number = number
+          self.owner = owner
+          self.entries = []
+
+      @property
+      def balance(self):
+          return round(sum(e.amount for e in self.entries), 2)
+
+      def deposit(self, amount, date, description="Deposit"):
+          if amount <= 0:
+              raise ValueError(f"amount must be positive, not {amount}")
+          self.entries.append(Entry(date, description, amount))
+tests: |
+  import dataclasses
+  a = Account("TB01", "Ana")
+  check(a.balance == 0 and a.entries == [], "A new account has no entries and a balance of 0.")
+  a.deposit(100, "2026-01-01")
+  a.deposit(0.1, "2026-01-02", "Gift")
+  check(a.entries[0] == Entry("2026-01-01", "Deposit", 100), "deposit should add an Entry with the default description Deposit.")
+  check(a.balance == 100.1, "The balance is the sum of the entries, rounded to 2 decimals.")
+  try:
+      a.deposit(-5, "2026-01-03"); raised = False
+  except ValueError:
+      raised = True
+  check(raised and len(a.entries) == 2, "A deposit that is not positive should raise ValueError and add nothing.")
+  check(isinstance(type(a).__dict__.get("balance"), property), "balance should be a property.")
+  try:
+      a.entries[0].amount = 5; frozen = False
+  except dataclasses.FrozenInstanceError:
+      frozen = True
+  check(frozen, "Entry should be a frozen data class.")
+hints:
+  - "@dataclass(frozen=True) above class Entry:, with the three fields."
+  - "@property above def balance(self): return round(sum(e.amount for e in self.entries), 2)"
+  - "deposit checks the amount first, then appends Entry(date, description, amount)."
+```
+
+## The bank
 
 ````exercise
 title: Tobbyo Bank
@@ -27,7 +116,7 @@ prompt: |
 
   - `balance` is a property: the sum of all entry amounts, rounded to 2 decimals.
   - `deposit(amount, date, description="Deposit")` adds an entry with a positive amount.
-  - `withdraw(amount, date, description="Withdrawal")` adds an entry with a **negative** amount. If `amount` is larger than the balance, it raises `InsufficientFunds` with the message `GR01: cannot withdraw 1000.00, balance is 650.00` (with the real numbers) and changes nothing.
+  - `withdraw(amount, date, description="Withdrawal")` adds an entry with a **negative** amount. If `amount` is larger than the balance, it raises `InsufficientFunds` with the message `TB01: cannot withdraw 1000.00, balance is 650.00` (with the real numbers) and changes nothing.
   - Both raise `ValueError` if `amount` is not positive.
   - `statement()` returns a list of lines, one per entry: the date, two spaces, the description left-aligned in 20, the amount with its sign right-aligned in 10 with 2 decimals, and the running balance right-aligned in 10 with 2 decimals. Format: `f"{date}  {description:<20}{amount:+10.2f}{running:10.2f}"`.
 
@@ -39,7 +128,7 @@ prompt: |
   **`Bank(name)`** holds accounts by number.
 
   - `add(account)` stores it, raising `ValueError` if the number is already used.
-  - `transfer(from_number, to_number, amount, date)` withdraws from one account (description `Transfer to GR02`) and deposits into the other (description `Transfer from GR01`). It raises `ValueError` if either account does not exist. If the withdrawal fails, nothing at all changes.
+  - `transfer(from_number, to_number, amount, date)` withdraws from one account (description `Transfer to TB02`) and deposits into the other (description `Transfer from TB01`). It raises `ValueError` if either account does not exist. If the withdrawal fails, nothing at all changes.
 
   The scenario at the bottom should print the declined laptop purchase and both statements.
 starter: |
@@ -78,19 +167,19 @@ starter: |
 
   if __name__ == "__main__":
       bank = Bank("Tobbyo Bank")
-      ada = Account("GR01", "Ada")
-      savings = SavingsAccount("GR02", "Ada", 0.03)
-      bank.add(ada)
+      ana = Account("TB01", "Ana")
+      savings = SavingsAccount("TB02", "Ana", 0.03)
+      bank.add(ana)
       bank.add(savings)
-      ada.deposit(1800, "2026-11-01", "Salary")
-      ada.withdraw(650, "2026-11-02", "Rent")
-      bank.transfer("GR01", "GR02", 500, "2026-11-03")
+      ana.deposit(1800, "2026-11-01", "Salary")
+      ana.withdraw(650, "2026-11-02", "Rent")
+      bank.transfer("TB01", "TB02", 500, "2026-11-03")
       try:
-          ada.withdraw(1000, "2026-11-04", "Laptop")
+          ana.withdraw(1000, "2026-11-04", "Laptop")
       except InsufficientFunds as err:
           print("Declined:", err)
       savings.add_interest("2026-11-30")
-      for line in ada.statement() + savings.statement():
+      for line in ana.statement() + savings.statement():
           print(line)
 solution: |
   from dataclasses import dataclass
@@ -121,8 +210,7 @@ solution: |
       def balance(self):
           return round(sum(e.amount for e in self.entries), 2)
 
-      @staticmethod
-      def _check_amount(amount):
+      def _check_amount(self, amount):
           if amount <= 0:
               raise ValueError(f"amount must be positive, not {amount}")
 
@@ -185,26 +273,26 @@ solution: |
 
   if __name__ == "__main__":
       bank = Bank("Tobbyo Bank")
-      ada = Account("GR01", "Ada")
-      savings = SavingsAccount("GR02", "Ada", 0.03)
-      bank.add(ada)
+      ana = Account("TB01", "Ana")
+      savings = SavingsAccount("TB02", "Ana", 0.03)
+      bank.add(ana)
       bank.add(savings)
-      ada.deposit(1800, "2026-11-01", "Salary")
-      ada.withdraw(650, "2026-11-02", "Rent")
-      bank.transfer("GR01", "GR02", 500, "2026-11-03")
+      ana.deposit(1800, "2026-11-01", "Salary")
+      ana.withdraw(650, "2026-11-02", "Rent")
+      bank.transfer("TB01", "TB02", 500, "2026-11-03")
       try:
-          ada.withdraw(1000, "2026-11-04", "Laptop")
+          ana.withdraw(1000, "2026-11-04", "Laptop")
       except InsufficientFunds as err:
           print("Declined:", err)
       savings.add_interest("2026-11-30")
-      for line in ada.statement() + savings.statement():
+      for line in ana.statement() + savings.statement():
           print(line)
 tests: |
   def fmt(d, desc, amount, running):
       return f"{d}  {desc:<20}{amount:+10.2f}{running:10.2f}"
-  want = ["Declined: GR01: cannot withdraw 1000.00, balance is 650.00",
-          fmt("2026-11-01", "Salary", 1800, 1800), fmt("2026-11-02", "Rent", -650, 1150), fmt("2026-11-03", "Transfer to GR02", -500, 650),
-          fmt("2026-11-03", "Transfer from GR01", 500, 500), fmt("2026-11-30", "Interest", 1.25, 501.25)]
+  want = ["Declined: TB01: cannot withdraw 1000.00, balance is 650.00",
+          fmt("2026-11-01", "Salary", 1800, 1800), fmt("2026-11-02", "Rent", -650, 1150), fmt("2026-11-03", "Transfer to TB02", -500, 650),
+          fmt("2026-11-03", "Transfer from TB01", 500, 500), fmt("2026-11-30", "Interest", 1.25, 501.25)]
   check(output_lines == [w.rstrip() for w in want], "The scenario should print the declined purchase and both statements:\n" + "\n".join(want))
 
   def raises(kind, f, *args):
@@ -216,7 +304,7 @@ tests: |
           return False
       return False
 
-  a = Account("A1", "Zoe")
+  a = Account("A1", "Zara")
   check(a.balance == 0 and a.statement() == [], "A new account has balance 0 and an empty statement.")
   a.deposit(100, "2026-01-01")
   check(a.entries[0] == Entry("2026-01-01", "Deposit", 100), "deposit should add an Entry with the default description 'Deposit'.")
@@ -226,7 +314,7 @@ tests: |
   check(a.balance == 0 and a.entries[-1].amount == -100, "Withdrawing the exact balance is allowed; the entry amount is negative.")
   check(not hasattr(type(a), "balance") or isinstance(type(a).__dict__.get("balance"), property), "balance should be a property computed from the entries.")
 
-  s = SavingsAccount("S1", "Zoe", 0.024)
+  s = SavingsAccount("S1", "Zara", 0.024)
   check(isinstance(s, Account), "SavingsAccount should inherit from Account.")
   s.deposit(1000, "2026-02-01")
   for day in ("03", "10", "20"):
@@ -238,7 +326,7 @@ tests: |
   check(s.entries[-1] == Entry("2026-03-31", "Interest", 1.92), "Interest on 960 at 2.4% a year for one month is 1.92.")
 
   b = Bank("Test")
-  x, y = Account("X", "Ada"), SavingsAccount("Y", "Ada", 0.01)
+  x, y = Account("X", "Ana"), SavingsAccount("Y", "Ana", 0.01)
   b.add(x); b.add(y)
   check(raises(ValueError, b.add, Account("X", "Other")), "Adding a second account with the same number raises ValueError.")
   x.deposit(50, "2026-04-01")
@@ -247,21 +335,21 @@ tests: |
   b.transfer("X", "Y", 20, "2026-04-03")
   check(x.balance == 30 and y.balance == 20 and y.entries[-1].description == "Transfer from X", "A transfer moves the money and records both sides.")
 hints:
-  - "balance: `round(sum(e.amount for e in self.entries), 2)` under `@property`."
-  - "withdraw: validate, compare with the balance, then append `Entry(date, description, -amount)`."
+  - "balance: round(sum(e.amount for e in self.entries), 2) under @property."
+  - "withdraw: check the amount, compare it with the balance, then append Entry(date, description, -amount)."
   - "statement: keep a running total while looping over the entries."
-  - "SavingsAccount.withdraw: count this month's negative entries, raise LimitReached if there are already 3, otherwise call `super().withdraw(...)`."
+  - "SavingsAccount.withdraw: count this month's negative entries, raise LimitReached if there are already 3, otherwise call super().withdraw(...)."
   - "Bank.transfer: check both accounts exist first; then withdraw (which may raise) before depositing, so a failure changes nothing."
 ````
 
 ```quiz
-- q: "Why compute the balance from the entries instead of storing it in its own attribute?"
+- q: "Why is the balance calculated from the entries, instead of stored in its own attribute?"
   options:
     - "It is faster"
-    - "The balance can then never disagree with the history"
+    - "So the balance can never disagree with the history: there is one source of truth"
     - "Properties are required for money"
   answer: 1
-  explain: "One source of truth: there is no second number that could get out of step."
+  explain: "With only the history stored, there is no second number that could get out of step."
 - q: "Why must `transfer` withdraw before it deposits?"
   options:
     - "Alphabetical order"
@@ -269,8 +357,24 @@ hints:
     - "Deposits are slower"
   answer: 1
   explain: "Doing the step that can fail first keeps the transfer all-or-nothing."
+- q: "A savings account has €1,200 at 2% a year. How much interest does one month add?"
+  options:
+    - "€24.00"
+    - "€2.00"
+    - "€0.20"
+  answer: 1
+  explain: "1200 × 0.02 ÷ 12 = 2.00."
+- q: "Why does SavingsAccount inherit from Account, while Bank does not?"
+  options:
+    - "A savings account is a kind of account; a bank is not an account, it has accounts"
+    - "Banks cannot inherit"
+    - "It makes no difference"
+  answer: 0
+  explain: "Inheritance for is a, composition for has a."
 ```
 
 ## Module complete
 
-You can now design programs as cooperating objects: classes with protected state, special methods, inheritance where something really is a special case, composition everywhere else, and data classes for plain records. Next, you will learn the idioms that make Python code feel like Python.
+You can now design programs as teams of objects: classes that protect their rules, properties that are always up to date, special methods that make your types feel like Python's own, inheritance where something really is a special kind, composition everywhere else, and data classes for plain records.
+
+Next, in Module 11, you will learn the habits that make Python code feel like Python: generators, decorators (at last you will see how `@property` and `@cache` work), type hints and a readable style.

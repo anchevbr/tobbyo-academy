@@ -3,6 +3,22 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.12.0 · 2026-11-30
+
+Module 10, *Object-oriented programming*, rewritten in the same style.
+
+- **Classes from everyday pictures**: cookie cutters and blueprints for classes and objects, `self` as "my",
+  a car's controls for methods that protect an object's state, twins for equality versus identity, animals for
+  inheritance and a car's engine for composition. Vectors connect special methods to maths (and to Part 3).
+- Invariants, internal attributes, properties, method chaining, class versus instance attributes and the shared-list
+  trap are explained step by step; `@staticmethod` is no longer needed.
+- **New lesson**: *Designing with objects* (nouns and verbs, one job per class, which class owns each rule, objects
+  asking each other, state machines, when classes are worth it). Module 10 is now 7 lessons, about 4 h 20 min
+  (was 3 h 25 min).
+- **More practice**: 11 → 22 exercises and 34 quiz questions; the bank checkpoint explains its design (one source of
+  truth, all-or-nothing transfers, monthly interest) and adds a warm-up. Greek account codes and towns are gone.
+  7,300 → 17,300 words.
+
 ## 1.11.0 · 2026-11-30
 
 Module 9, *The standard library*, rewritten in the same style.

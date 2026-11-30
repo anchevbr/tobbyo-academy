@@ -3,6 +3,23 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.7.0 · 2026-11-30
+
+Module 5, *Collections*, rewritten in the same style.
+
+- **Every collection from an everyday picture**: a shopping list, a sealed envelope (tuples), a real dictionary,
+  a sticker album (sets), a toolbox (choosing between them). Maths along the way: averages, Pythagoras and the
+  distance between two points, Venn diagrams and the union rule, letter frequencies and percentages, counting
+  combinations. 7,900 → 24,800 words.
+- **Two new lessons**: *Lists and loops together* (collecting, `enumerate`, filtering, transforming, `zip`, tables
+  as lists of lists) and *Counting and grouping with dictionaries* (tallies with `get`, the most common value,
+  totals per group, grouping into lists, lists of records). Module 5 is now 10 lessons, about 5 h 50 min
+  (was 4 h 10 min).
+- Copying versus aliasing, `sort()` returning `None`, `key=` functions and why sets are fast (with a timing
+  experiment) are explained step by step; `lambda` is no longer needed anywhere in the module.
+- **More practice**: 15 → 38 exercises and 51 quiz questions; the inventory checkpoint gets a data-design section
+  and a command-reading warm-up.
+
 ## 1.6.0 · 2026-11-30
 
 Module 4, *Repetition*, rewritten in the same style.

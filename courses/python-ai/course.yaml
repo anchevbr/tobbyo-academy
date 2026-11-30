@@ -92,16 +92,18 @@ parts:
           - { id: checkpoint-guessing-game, title: "Checkpoint: guessing game", minutes: 45 }
       - id: m05
         title: Collections
-        summary: "Hold many values at once with lists, tuples, dictionaries and sets, and build them with comprehensions."
+        summary: "Keep many values together in lists, tuples, dictionaries and sets, count and group data, and build collections with comprehensions."
         lessons:
           - { id: lists, title: "Lists", minutes: 35 }
           - { id: list-methods, title: "Changing and sorting lists", minutes: 35 }
-          - { id: tuples-and-unpacking, title: "Tuples and unpacking", minutes: 25 }
-          - { id: dictionaries, title: "Dictionaries", minutes: 40 }
-          - { id: sets, title: "Sets", minutes: 25 }
+          - { id: lists-and-loops, title: "Lists and loops together", minutes: 35 }
+          - { id: tuples-and-unpacking, title: "Tuples and unpacking", minutes: 35 }
+          - { id: dictionaries, title: "Dictionaries", minutes: 35 }
+          - { id: counting-and-grouping, title: "Counting and grouping with dictionaries", minutes: 35 }
+          - { id: sets, title: "Sets", minutes: 30 }
           - { id: comprehensions, title: "Comprehensions", minutes: 35 }
-          - { id: choosing-a-collection, title: "Choosing the right collection", minutes: 20 }
-          - { id: checkpoint-inventory, title: "Checkpoint: inventory manager", minutes: 35 }
+          - { id: choosing-a-collection, title: "Choosing the right collection", minutes: 30 }
+          - { id: checkpoint-inventory, title: "Checkpoint: inventory manager", minutes: 45 }
       - id: m06
         title: Functions
         summary: "Package logic into reusable, well-named functions, and meet scope, higher-order functions and recursion."

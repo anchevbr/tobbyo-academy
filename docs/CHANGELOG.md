@@ -3,6 +3,14 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.2.0 · 2026-11-30
+
+- **Arrival intro** (about 2.5 seconds): Tobbyo's logo, "Academy" joining it, and the address growing from tobbyo.com
+  into academy.tobbyo.com, then the screen lifts onto the page, so visitors coming from the main site see that the
+  Academy is a site of its own. Once per browser session; any key or click skips it; never with reduced motion, without
+  JavaScript, or on the certificate check. Decorative and hidden from assistive technology. Tests:
+  `tests/e2e/intro.test.ts`.
+
 ## 1.1.0 · 2026-11-30
 
 The Academy's own look, in the layout learners know from large course platforms.

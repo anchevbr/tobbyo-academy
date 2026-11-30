@@ -19,7 +19,7 @@ test('automated accessibility checks pass on every page, in light and dark theme
   const findings: Finding[] = [];
   for (const theme of ['light', 'dark'] as const) {
     const ctx = await env.browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: theme });
-    await ctx.addInitScript(() => { try { sessionStorage.setItem('tb-booted', '1'); } catch { /* */ } });
+    await ctx.addInitScript(() => { try { sessionStorage.setItem('tb-academy-intro', '1'); } catch { /* */ } });
     const page = await ctx.newPage();
     for (const r of manifest.routes) {
       await page.goto(env.base + r.url, { waitUntil: 'load' });

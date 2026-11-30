@@ -850,3 +850,25 @@ html.is-player { scroll-padding-top: calc(var(--ac-bar-h) + 16px); }
   .ac-sidebar-scroll { overflow: visible; }
 }
 @media print { .ac-player-bar, .ac-sidebar, .ac-enrol-rail { display: none !important; } .ac-band-main, .ac-course-main { max-width: none; } }
+
+/* ---------- Arrival intro (about 2.5 s, once per session): the logo, "Academy" joining it, the address becoming academy.tobbyo.com ---------- */
+.ac-boot { display: none; }
+html.ac-intro-play { overflow: hidden; }
+.ac-intro-play .ac-boot { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #15171C; color: #F4F0EA; }
+.ac-boot-stage { display: grid; justify-items: center; gap: 22px; padding: 24px; }
+.ac-boot-lockup { display: flex; align-items: center; gap: 22px; animation: ac-boot-in 420ms var(--ease) both; }
+.ac-boot-logo .logo { width: auto; height: clamp(30px, 5vw, 44px); }
+.ac-boot-rule { width: 2px; height: clamp(34px, 5.4vw, 50px); background: #FF7A45; transform-origin: 50% 100%; animation: ac-boot-rule 300ms var(--ease) 420ms both; }
+.ac-boot-product { font: 600 clamp(1.75rem, 4.6vw, 2.75rem)/1 var(--tb-font-text); letter-spacing: -0.01em; animation: ac-boot-wipe 460ms var(--ease) 620ms both; }
+.ac-boot-url { display: flex; font: 500 clamp(1rem, 2.2vw, 1.3125rem)/1.2 var(--tb-font-mono); color: #B9B6B0; animation: ac-boot-fade 300ms var(--ease) 950ms both; }
+.ac-boot-sub { display: inline-block; overflow: hidden; white-space: nowrap; color: #FF7A45; max-width: 0; animation: ac-boot-grow 520ms var(--ease) 1250ms both; }
+.ac-boot-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #FF7A45; transform-origin: 0 50%; animation: ac-boot-bar 2000ms linear both; }
+.ac-intro-out .ac-boot { transform: translateY(-100%); transition: transform 460ms cubic-bezier(.7, 0, .84, 0); }
+@keyframes ac-boot-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes ac-boot-rule { from { transform: scaleY(0); } }
+@keyframes ac-boot-wipe { from { clip-path: inset(0 100% 0 0); opacity: .4; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+@keyframes ac-boot-fade { from { opacity: 0; } }
+@keyframes ac-boot-grow { from { max-width: 0; } to { max-width: 8ch; } }
+@keyframes ac-boot-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .ac-boot { display: none !important; } html.ac-intro-play { overflow: auto; } }
+@media print { .ac-boot { display: none !important; } }

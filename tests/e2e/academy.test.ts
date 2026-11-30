@@ -45,7 +45,7 @@ after(async () => { await browser.close(); await new Promise<void>((r) => server
 
 async function lesson(path: string): Promise<{ page: Page; errors: string[]; close: () => Promise<void> }> {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  await ctx.addInitScript(() => { (window as unknown as { __TOBBYO_PYODIDE__: string }).__TOBBYO_PYODIDE__ = '/__test/pyodide/'; try { sessionStorage.setItem('tb-booted', '1'); } catch { /* */ } });
+  await ctx.addInitScript(() => { (window as unknown as { __TOBBYO_PYODIDE__: string }).__TOBBYO_PYODIDE__ = '/__test/pyodide/'; try { sessionStorage.setItem('tb-academy-intro', '1'); } catch { /* */ } });
   const page = await ctx.newPage(); const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e))); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(base + path, { waitUntil: 'networkidle' });

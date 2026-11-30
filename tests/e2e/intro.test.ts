@@ -1,0 +1,54 @@
+/**
+ * The arrival intro: plays once per browser session for about 2.5 seconds, can be skipped, and never plays with
+ * reduced motion or on the certificate check. It must leave the page fully usable behind it.
+ */
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import type { Page } from 'playwright';
+import { start } from './helpers.ts';
+
+let env: Awaited<ReturnType<typeof start>>;
+before(async () => { env = await start(); });
+after(async () => { await env.stop(); });
+const playing = (p: Page) => p.evaluate(() => document.documentElement.classList.contains('ac-intro-play'));
+
+test('plays on the first page of a session, then gets out of the way, and not again in that session', async () => {
+  const ctx = await env.browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage(); const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(env.base + '/python-ai/');
+  assert.equal(await playing(page), true);
+  assert.equal(await page.locator('.ac-boot').isVisible(), true);
+  assert.match(await page.locator('.ac-boot-url').textContent() ?? '', /^academy\.tobbyo\.com$/);
+  assert.equal(await page.locator('.ac-boot').getAttribute('aria-hidden'), 'true');
+  await page.waitForFunction(() => !document.documentElement.classList.contains('ac-intro-play'), undefined, { timeout: 4000 });
+  assert.equal(await page.locator('.ac-boot').isVisible(), false);
+  await page.getByRole('link', { name: 'See the course content' }).click(); // the page behind is usable
+  await page.goto(env.base + '/');
+  assert.equal(await playing(page), false, 'once per session');
+  assert.deepEqual(errors, [], 'no script or CSP errors');
+  await ctx.close();
+});
+
+test('any key or click skips it at once', async () => {
+  const ctx = await env.browser.newContext();
+  const page = await ctx.newPage();
+  await page.goto(env.base + '/');
+  assert.equal(await playing(page), true);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.documentElement.classList.contains('ac-intro-play'), undefined, { timeout: 1000 });
+  await ctx.close();
+});
+
+test('never with reduced motion, nor on the certificate check', async () => {
+  const calm = await env.browser.newContext({ reducedMotion: 'reduce' });
+  const p1 = await calm.newPage(); await p1.goto(env.base + '/');
+  assert.equal(await playing(p1), false);
+  await calm.close();
+  const ctx = await env.browser.newContext();
+  const p2 = await ctx.newPage(); await p2.goto(env.base + '/certificate/?id=TA-0000-0000-0000');
+  assert.equal(await playing(p2), false);
+  await p2.goto(env.base + '/');
+  assert.equal(await playing(p2), true, 'the certificate check does not use up the session\'s intro');
+  await ctx.close();
+});

@@ -8,8 +8,24 @@ import { coursePath, examOpen } from '../academy/content.ts';
 import { absolute, ORG, type Ctx, type Page } from './site.ts';
 import { icon, logo, themedLogo, a } from './ui.ts';
 
-/** Runs before first paint: marks that JavaScript runs and applies the saved theme. Its hash is in the CSP. */
-export const INLINE_SCRIPT = `(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('tb-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t)}catch(e){}})();`;
+/**
+ * Runs before first paint: marks that JavaScript runs, applies the saved theme, and decides whether the arrival intro
+ * plays (once per browser session; never with reduced motion, nor on the certificate check that employers open). Any key
+ * or click skips it. Its hash is in the CSP, so the build picks up any change here.
+ */
+export const INLINE_SCRIPT = `(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('tb-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);if(d.getAttribute('data-page')!=='certificate'&&!sessionStorage.getItem('tb-academy-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('tb-academy-intro','1');d.classList.add('ac-intro-play');var n=0,k,o=function(){if(n)return;n=1;clearTimeout(k);removeEventListener('keydown',o);removeEventListener('pointerdown',o);d.classList.add('ac-intro-out');setTimeout(function(){d.classList.remove('ac-intro-play','ac-intro-out')},480)};k=setTimeout(o,2050);addEventListener('keydown',o);addEventListener('pointerdown',o)}}catch(e){}})();`;
+
+/**
+ * The arrival intro: Tobbyo's logo, "Academy" joining it, and the address growing from tobbyo.com into
+ * academy.tobbyo.com, so a visitor coming from the main site sees that this is a site of its own. Decorative: hidden
+ * from assistive technology, shown only while the inline script plays it.
+ */
+function intro(): SafeHtml {
+  return html`<div class="ac-boot" aria-hidden="true"><div class="ac-boot-stage">
+  <div class="ac-boot-lockup"><span class="ac-boot-logo">${logo('primary-horizontal', 'full-colour-reversed', '')}</span><span class="ac-boot-rule"></span><span class="ac-boot-product">Academy</span></div>
+  <p class="ac-boot-url"><span class="ac-boot-sub">academy.</span>${new URL(academy.mainSite).hostname}</p>
+</div><span class="ac-boot-bar"></span></div>`;
+}
 
 export type Assets = { css: string; js: string; academyJs: string; examJs: string; fontPreloads: SafeHtml };
 
@@ -138,6 +154,7 @@ ${p.kind === 'course' || p.kind === 'lesson' ? html`<script type="module" src="$
 ${p.kind === 'exam' || p.kind === 'certificate' ? html`<script type="module" src="${assets.examJs}"></script>` : ''}
 </head>
 <body>
+${intro()}
 <a class="skip-link" href="#main">Skip to content</a>
 ${BUILD_MODE === 'preview' ? html`<div class="preview-bar" role="note">Preview build: drafts are shown and nothing is indexed.${p.status !== 'published' ? html` <strong>This page is ${p.status}.</strong>` : ''}</div>` : ''}
 ${p.header ? p.header(ctx) : header(ctx)}

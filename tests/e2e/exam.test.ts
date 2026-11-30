@@ -32,8 +32,11 @@ async function rightAnswers(page: Page): Promise<number[]> {
 }
 const pick = (page: Page, n: number, option: number) => page.locator(`#q${n} input[type=radio]`).nth(option).check();
 
+/** A page without the arrival intro (tests/e2e/intro.test.ts covers it). */
+const newPage = async (): Promise<Page> => { const p = await browser.newPage(); await p.addInitScript(() => { try { sessionStorage.setItem('tb-academy-intro', '1'); } catch { /* */ } }); return p; };
+
 test('take the exam, pass, issue a certificate and verify it', async () => {
-  const page = await browser.newPage();
+  const page = await newPage();
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base + EXAM);
   assert.match(await page.locator('h1').textContent() ?? '', /final exam/i);
@@ -90,7 +93,7 @@ test('take the exam, pass, issue a certificate and verify it', async () => {
 });
 
 test('a failed attempt shows the score by part and offers a new attempt', async () => {
-  const page = await browser.newPage();
+  const page = await newPage();
   await page.goto(base + EXAM);
   await page.getByRole('button', { name: 'Start the exam' }).click();
   await page.locator('#q40').waitFor();
@@ -111,7 +114,7 @@ test('a failed attempt shows the score by part and offers a new attempt', async 
 });
 
 test('the certificate page explains unknown and malformed IDs', async () => {
-  const page = await browser.newPage();
+  const page = await newPage();
   await page.goto(base + '/certificate/?id=TA-0000-0000-0000');
   await page.locator('[data-cert-status]').filter({ hasText: 'No certificate' }).waitFor();
   assert.ok(await page.locator('[data-cert]').isHidden());

@@ -200,7 +200,10 @@ export function createApp(o: Options): Server {
         if (!path.endsWith('/') && file.endsWith(`${sep}index.html`) && !path.endsWith('index.html')) { status = 301; res.statusCode = 301; res.setHeader('Location', `${path}/${url.search}`); res.end(); return; }
         sendFile(req, res, file); status = res.statusCode; return;
       }
-      status = 404; sendFile(req, res, join(root, '404.html'), 404);
+      // A language's own "not found" page (/el/404.html) for its paths, the English one for the rest.
+      const lang = /^\/([a-z]{2})(\/|$)/.exec(path)?.[1];
+      const notFound = lang && existsSync(join(root, lang, '404.html')) ? join(root, lang, '404.html') : join(root, '404.html');
+      status = 404; sendFile(req, res, notFound, 404);
     } catch (e) {
       status = 500; if (!res.headersSent) { res.statusCode = 500; res.setHeader('Content-Type', 'text/plain'); } res.end('Internal error');
       process.stderr.write(JSON.stringify({ t: new Date().toISOString(), event: 'error', message: (e as Error).message }) + '\n');

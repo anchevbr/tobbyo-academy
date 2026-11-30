@@ -13,7 +13,7 @@ The Academy lives in its own repository (`anchevbr/tobbyo-academy`) since 2026-1
 | Published | All three parts, rewritten for every age (1.3.0 to 1.20.0): 128 lessons, 477 exercises, 901 runnable examples, about 81 hours |
 | Final exam | Open. 40 questions drawn from a bank of 148, 60 minutes, pass mark 70%, marked on the server |
 | Certificate | Free certificate of completion with an ID and a public verification page. Not an accredited qualification |
-| Languages | English. Greek is planned once a native speaker reviews it |
+| Languages | English. Greek: the interface is translated as a draft and built in preview builds only, until a native speaker reviews it; the lessons are not translated yet |
 
 `docs/CONTENT-STATUS.md` has the module-by-module count. Regenerate it with `npm run status`.
 
@@ -202,6 +202,28 @@ The final exam is the only part of the Academy that uses the server. Everything 
 
 The browser tests (`tests/e2e/exam.test.ts`) take the exam in Chromium: pass and fail, a reload in the middle, the certificate and the verification page.
 
+## Languages
+
+English is the source language: its pages are at the root of the origin (`/python-ai/…`). Every other language has its
+own prefix (`/el/python-ai/…`), set in `src/i18n/locales.ts`.
+
+- **Interface text** lives in dictionaries, one file per language and part of the site, with the same shape (TypeScript
+  refuses a missing entry): `src/i18n/pages.<locale>.ts` for the built pages (menus, course page, lesson player, exam and
+  certificate pages, buttons inside lessons, the course thumbnail) and `src/i18n/client.<locale>.ts` for the scripts in the
+  browser (progress, Python runtime messages, the exam and certificate checks). Sentences that contain numbers are
+  functions, because languages build plurals and word order differently. The scripts use the language of the page
+  (`<html lang>`). The plain-language hints shown with Python errors are in `src/academy/harness.py` (`_TEXT`).
+- **Course content**: lessons in `courses/<course>/<locale>/`, and the syllabus text in `courses/<course>/<locale>/course.yaml`
+  (see `docs/WRITING.md`, *Translations*). Untranslated lessons show as *coming soon* in that language.
+- **Final exam**: the question bank is in English, so the exam page is built in English only. A translated course links
+  to it and says that the exam is in English for now.
+- **Publishing a language**: a language with `reviewed: false` (Greek, today) is built only in preview builds, where every
+  page also says that the translation is a draft. When a native speaker has reviewed the interface and the published
+  lessons, set `reviewed: true`: production builds then include it, its pages get `hreflang` links to their English
+  versions and back, and the header offers the other language wherever the same page exists in it.
+- **Checks**: `src/i18n` is covered by `tests/unit/i18n.test.ts` (same keys in every language, translated syllabus, Greek
+  pages and links); `VERIFY_LOCALE=el npm run verify` checks translated lessons as it checks English ones.
+
 ## Adding a course
 
 1. Create `courses/<id>/course.yaml` (copy `courses/python-ai/course.yaml` for the shape): `id` equal to the folder name, `status`, titles, `parts` → `modules` (`m01`, `m02`, …) → `lessons` with their minutes, the certificate text and a thumbnail number. Some ids are reserved for the site's own pages (`certificate`, `api`, `assets`, …); the build says so.
@@ -213,5 +235,5 @@ The course appears in the catalogue, the navigation and the footer by itself. Se
 
 ## Roadmap
 
-1. **Greek translation**, after review by a native speaker.
+1. **Greek translation** of the lessons and the syllabus text, then a review of the interface and lessons by a native speaker.
 2. **More courses**, built on the same platform.

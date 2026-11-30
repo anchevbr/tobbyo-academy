@@ -618,12 +618,18 @@ html:not(.js) .py-highlight { grid-column: 1; }
 .header-main-link { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 4px; font-weight: 600; text-decoration: none; color: var(--ink); }
 .header-main-link:hover { color: var(--tb-text-link); text-decoration: underline; text-underline-offset: 3px; }
 .header-main-link .icon { width: 16px; height: 16px; color: var(--accent); }
+/* The same page in another language (only when the build has more than one). */
+.lang-switch ul { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; }
+.lang-switch a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; border: 1px solid var(--tb-border-strong); font-weight: 600; text-decoration: none; color: var(--ink); }
+.lang-switch a:hover { color: var(--tb-text-link); border-color: currentColor; }
+.lang-switch--mobile { margin-top: 16px; }
+.lang-switch--mobile a { min-height: 48px; padding: 0 16px; }
 .mobile-list { list-style: none; display: grid; }
 .mobile-list a, .mobile-list .is-unlinked { display: flex; align-items: center; min-height: 56px; border-bottom: 1px solid var(--line); font: 600 1.0625rem/1.2 var(--tb-font-text); text-decoration: none; }
 .mobile-list a[aria-current="page"] { color: var(--tb-text-link); }
 .mobile-panel .prefs { margin-top: 24px; }
 @media (max-width: 860px) {
-  .primary-nav, .header-main-link { display: none; }
+  .primary-nav, .header-main-link, .header-actions > .lang-switch { display: none; }
   .mobile-nav { display: block; }
 }
 .site-footer .footer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }

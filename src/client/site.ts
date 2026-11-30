@@ -2,6 +2,8 @@
  * Progressive enhancement for every page. The site works without this file: the mobile menu is a <details>,
  * the theme follows the system, and code blocks can be selected by hand.
  */
+import { ui } from '../i18n/client.ts';
+
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -49,10 +51,11 @@ function initReveal(): void {
 /* Copy buttons for static code blocks */
 function initCode(): void {
   for (const fig of $$('figure.code')) {
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'code-copy'; btn.textContent = 'Copy';
+    const T = ui();
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'code-copy'; btn.textContent = T.copy;
     btn.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText($('code', fig)?.textContent ?? ''); btn.textContent = 'Copied'; } catch { btn.textContent = 'Select and copy'; }
-      setTimeout(() => (btn.textContent = 'Copy'), 1600);
+      try { await navigator.clipboard.writeText($('code', fig)?.textContent ?? ''); btn.textContent = T.copied; } catch { btn.textContent = T.selectAndCopy; }
+      setTimeout(() => (btn.textContent = T.copy), 1600);
     });
     fig.append(btn);
   }

@@ -1,4 +1,5 @@
 /** Main-thread side of the Python runtime: lazy start, one request at a time, time limit with worker restart. */
+import { ui } from '../i18n/client.ts';
 export type PyError = { type: string; message: string; line: number | null; text: string; hint: string };
 export type RunResult = { output: string; error: PyError | null };
 export type GradeResult = RunResult & { passed: boolean; checks: number; failure: string | null };
@@ -13,10 +14,13 @@ export class Runtime {
   private pending = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void; timer: number }>();
   private queue: Promise<unknown> = Promise.resolve();
   private listeners = new Set<(s: RuntimeState, detail?: string) => void>();
-  private base: string; private workerUrl: string; private packages: string[];
-  /** packages: Pyodide packages the lesson needs (e.g. numpy). They load while Python starts, outside the time limit. */
-  constructor(base: string, workerUrl: string, packages: string[] = []) {
-    this.base = base; this.workerUrl = workerUrl; this.packages = packages;
+  private base: string; private workerUrl: string; private packages: string[]; private locale: string;
+  /**
+   * packages: Pyodide packages the lesson needs (e.g. numpy). They load while Python starts, outside the time limit.
+   * locale: the page's language, for the plain-language hints that come with Python errors.
+   */
+  constructor(base: string, workerUrl: string, packages: string[] = [], locale = 'en') {
+    this.base = base; this.workerUrl = workerUrl; this.packages = packages; this.locale = locale;
     if (!base || !workerUrl) this.state = 'unavailable';
   }
 
@@ -31,7 +35,7 @@ export class Runtime {
       if (e.data.fatal) { p.reject(new Error(e.data.fatal)); return; }
       p.resolve(e.data.ready ? true : e.data.result);
     };
-    w.onerror = () => { this.fail('The Python runtime could not start.'); };
+    w.onerror = () => { this.fail(ui().runtimeFailed); };
     return w;
   }
   private fail(reason: string): void {
@@ -45,7 +49,7 @@ export class Runtime {
     return new Promise((resolve, reject) => {
       const timer = window.setTimeout(() => {
         this.pending.delete(id); this.worker?.terminate(); this.worker = null; // a fresh interpreter for the next run
-        this.set('loading', 'Restarting Python after a program that ran too long…');
+        this.set('loading', ui().restarting);
         void this.warm();
         resolve({ timeout: true });
       }, limitMs);
@@ -58,9 +62,9 @@ export class Runtime {
     if (this.state === 'unavailable') return Promise.resolve();
     if (this.state === 'ready') return Promise.resolve();
     const names = this.packages.map((p) => (p === 'numpy' ? 'NumPy' : p)).join(', ');
-    this.set('loading', this.packages.length ? `Starting Python and loading ${names}. The first time, this downloads them; after that they are cached.` : undefined);
+    this.set('loading', this.packages.length ? ui().loadingPackages(names) : undefined);
     return this.send({ warm: true, packages: this.packages }, 180_000).then((r) => {
-      if ((r as { timeout?: boolean }).timeout) this.fail('Python took too long to start. Check your connection and reload the page.');
+      if ((r as { timeout?: boolean }).timeout) this.fail(ui().slowStart);
       else this.set('ready');
     }, (e: Error) => this.fail(e.message));
   }
@@ -72,13 +76,13 @@ export class Runtime {
       const r = await this.send({ payload }, TIME_LIMIT_MS);
       if ((r as { timeout?: boolean }).timeout) {
         return { output: '', passed: false, checks: 0, failure: null,
-          error: { type: 'TimeLimit', message: 'stopped', line: null, text: `Your program ran for more than ${TIME_LIMIT_MS / 1000} seconds and was stopped.`, hint: 'Look for a loop whose condition never becomes False, or a function that never stops calling itself.' } } as T;
+          error: { type: 'TimeLimit', message: 'stopped', line: null, text: ui().timeLimit(TIME_LIMIT_MS / 1000), hint: ui().timeLimitHint } } as T;
       }
       return r as T;
     });
     this.queue = job.catch(() => undefined);
     return job;
   }
-  run(code: string, stdin: string[], files: Record<string, string> = {}): Promise<RunResult> { return this.exec<RunResult>({ mode: 'run', code, stdin, files }); }
-  grade(code: string, tests: string, stdin: string[], files: Record<string, string> = {}): Promise<GradeResult> { return this.exec<GradeResult>({ mode: 'grade', code, tests, stdin, files }); }
+  run(code: string, stdin: string[], files: Record<string, string> = {}): Promise<RunResult> { return this.exec<RunResult>({ mode: 'run', code, stdin, files, locale: this.locale }); }
+  grade(code: string, tests: string, stdin: string[], files: Record<string, string> = {}): Promise<GradeResult> { return this.exec<GradeResult>({ mode: 'grade', code, tests, stdin, files, locale: this.locale }); }
 }

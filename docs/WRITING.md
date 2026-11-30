@@ -59,7 +59,31 @@ Every example must make sense to a learner anywhere, and be easy to translate.
 
 ## Translations
 
-Each language has its own folder of lessons with the same file names: `courses/<course>/en/m01/welcome.md`, and later
+Each language has its own folder of lessons with the same file names: `courses/<course>/en/m01/welcome.md`, and
 `courses/<course>/el/m01/welcome.md`. A translation translates the whole file, including exercise prompts, hints, check
 messages, quiz questions and the text a program prints, and keeps the code's names and structure. `npm run verify`
 checks a translation too (`VERIFY_LOCALE=el`).
+
+The syllabus text (course title, summaries, module and lesson titles) is translated in `courses/<course>/<locale>/course.yaml`.
+It holds only text, keyed by id, and anything it leaves out stays in English:
+
+```yaml
+title: "Python και τεχνητή νοημοσύνη: από την πρώτη γραμμή στο νευρωνικό δίκτυο"
+summary: "…"
+outcomes: ["…", "…"]
+parts:
+  p1: { title: "…", summary: "…" }
+modules:
+  m01: { title: "Τα πρώτα βήματα", summary: "…" }
+lessons:
+  m01/welcome: "Καλώς ήρθες στο σεμινάριο"
+```
+
+A translated lesson's `title` must match its title there. A lesson without a translated file shows as *coming soon* in
+that language; it never links to the English lesson.
+
+The interface around the lessons (buttons, menus, the exam and certificate pages, the plain-language hints that come with
+Python errors) is translated in `src/i18n/` and `src/academy/harness.py`; see `docs/ACADEMY.md`, *Languages*.
+
+When translating examples, keep them international, as in English: the same names (Mia, Leo, Priya…), the same made-up
+places (the Corner Café, Tobbyo Rail). Only the words change.

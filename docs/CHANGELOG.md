@@ -3,6 +3,32 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.21.0 · 2026-11-30
+
+The Academy is ready for translation, and the Greek interface is drafted (preview builds only).
+
+- **Interface text in dictionaries.** Every word of the interface now lives in `src/i18n/`, one file per language:
+  the built pages (menus, catalogue, course page, lesson player, the buttons inside lessons, exam, certificate and
+  "not found" pages, the course thumbnail) and the scripts in the browser (progress, Python start-up and time-limit
+  messages, the exam and the certificate check). Sentences with numbers are functions, so each language forms its own
+  plurals. TypeScript refuses a language that misses an entry. The plain-language hints shown with Python errors, and
+  the harness's own messages, are translated too.
+- **Languages and addresses.** English stays at the root (`/python-ai/…`); other languages live under their prefix
+  (`/el/python-ai/…`), with `<html lang>`, `og:locale` and structured data in that language, `hreflang` links between
+  translations of the same page, a language link in the header, and a "not found" page per language.
+- **Greek, as a draft.** The whole interface is translated into Greek (σεμινάριο, ενότητα, μάθημα, άσκηση, κουίζ;
+  the learner is addressed as εσύ). Greek is built only in preview builds, and every Greek page says the translation
+  is a draft, until a native speaker reviews it and `reviewed: true` is set in `src/i18n/locales.ts`.
+- **Translating a course.** A translation adds its lessons (`courses/<course>/el/…`, same file names) and, optionally,
+  the syllabus text (`courses/<course>/el/course.yaml`: titles and summaries by id; anything left out stays in English).
+  Untranslated lessons show as *coming soon* and never link to English. The final exam stays in English for now: a
+  translated course links to it and says so. `VERIFY_LOCALE=el npm run verify` checks translated titles too.
+- **Fixed**: the link to the final exam at the end of *Preparing for the final exam* pointed at the old address on
+  tobbyo.com; it is now relative, so it works in every language.
+- New tests: the same keys in every language, a translated syllabus and lesson, Greek pages and their links, and that a
+  production build contains only reviewed languages. English pages are unchanged. Documented in `docs/ACADEMY.md`
+  (*Languages*) and `docs/WRITING.md` (*Translations*).
+
 ## 1.20.1 · 2026-11-30
 
 The final exam bank is aligned with the rewritten lessons.

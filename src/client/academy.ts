@@ -2,6 +2,9 @@
 import { Runtime, type GradeResult, type RunResult } from './academy-runtime.ts';
 import { mountEditor } from './academy-editor.ts';
 import { load, save, streak, touch, validate, type Progress } from './academy-progress.ts';
+import { ui, pageLocale } from '../i18n/client.ts';
+
+const T = ui();
 
 const root = document.querySelector<HTMLElement>('[data-academy]');
 if (root) init(root);
@@ -22,25 +25,25 @@ function init(root: HTMLElement): void {
     // The lesson player's bar sits outside the page's root, so the meters are looked up in the whole document.
     document.querySelectorAll<HTMLElement>('[data-meter]').forEach((m) => (m.style.width = `${pct}%`));
     document.querySelectorAll<HTMLElement>('[data-ring]').forEach((m) => m.style.setProperty('--p', String(pct)));
-    document.querySelectorAll<HTMLElement>('[data-done-count]').forEach((m) => (m.textContent = `${Math.min(done, total)} of ${total}`));
-    document.querySelectorAll<HTMLElement>('[data-xp-total]').forEach((m) => (m.textContent = `${p.xp} XP`));
+    document.querySelectorAll<HTMLElement>('[data-done-count]').forEach((m) => (m.textContent = T.doneOf(Math.min(done, total), total)));
+    document.querySelectorAll<HTMLElement>('[data-xp-total]').forEach((m) => (m.textContent = T.xp(p.xp)));
     const s = streak(p.days);
-    document.querySelectorAll<HTMLElement>('[data-streak]').forEach((m) => { m.textContent = s ? `${s}-day streak` : ''; m.hidden = !s; });
+    document.querySelectorAll<HTMLElement>('[data-streak]').forEach((m) => { m.textContent = s ? T.streak(s) : ''; m.hidden = !s; });
     root.querySelectorAll<HTMLElement>('[data-lesson-key]').forEach((li) => li.classList.toggle('is-done', !!p.lessons[li.dataset.lessonKey!]));
     // Each module, on the course page and in the player's sidebar: how many of its available lessons are done.
     root.querySelectorAll<HTMLElement>('[data-module-box]').forEach((m) => {
       const ls = [...m.querySelectorAll<HTMLElement>('[data-lesson-key]:not(.is-soon):not(.syl-lesson--soon)')];
       const d = ls.filter((l) => p.lessons[l.dataset.lessonKey!]).length;
       const out = m.querySelector<HTMLElement>('[data-module-progress]');
-      if (out) out.textContent = ls.length && d ? `${d}/${ls.length} done` : '';
+      if (out) out.textContent = ls.length && d ? T.moduleDone(d, ls.length) : '';
       m.classList.toggle('is-complete', ls.length > 0 && d === ls.length);
     });
     const line = root.querySelector<HTMLElement>('[data-progress-line]');
-    if (line && done) { line.hidden = false; line.textContent = `${done} lessons complete · ${p.xp} XP${s ? ` · ${s}-day streak` : ''}`; }
+    if (line && done) { line.hidden = false; line.textContent = T.progressLine(done, p.xp, s); }
     const cont = root.querySelector<HTMLAnchorElement>('[data-continue]');
     if (cont && done) {
       const next = [...root.querySelectorAll<HTMLAnchorElement>('.syl-lesson--available a')].find((a2) => !p.lessons[a2.closest<HTMLElement>('[data-lesson-key]')!.dataset.lessonKey!]);
-      if (next) { cont.href = next.href; cont.firstChild!.textContent = 'Continue where you left off'; }
+      if (next) { cont.href = next.href; cont.firstChild!.textContent = T.continue; }
     }
   }
   const toast = root.querySelector<HTMLElement>('[data-toast]');
@@ -51,7 +54,7 @@ function init(root: HTMLElement): void {
     toast.hidden = false; toast.classList.toggle('is-big', big); toast.classList.remove('is-out');
     clearTimeout(toastTimer); toastTimer = window.setTimeout(() => toast.classList.add('is-out'), big ? 4200 : 2600);
   }
-  const award = (xp: number, why: string) => { p.xp += xp; touch(p); persist(); say(`+${xp} XP · ${why}`); };
+  const award = (xp: number, why: string) => { p.xp += xp; touch(p); persist(); say(T.award(xp, why)); };
 
   /* ---------- progress import/export (course page) ---------- */
   const status = root.querySelector<HTMLElement>('[data-data-status]');
@@ -66,12 +69,12 @@ function init(root: HTMLElement): void {
       const data = JSON.parse(await f.text()) as { course?: string; progress?: unknown };
       const next = validate(data.progress);
       if (!next || data.course !== course) throw new Error('not a progress file for this course');
-      p = next; persist(); if (status) status.textContent = 'Progress imported.';
-    } catch { if (status) status.textContent = 'That file could not be imported. Choose a progress file exported from this course.'; }
+      p = next; persist(); if (status) status.textContent = T.imported;
+    } catch { if (status) status.textContent = T.importFailed; }
   });
   root.querySelector('[data-reset-progress]')?.addEventListener('click', () => {
-    if (!window.confirm('Reset all progress for this course in this browser? This cannot be undone.')) return;
-    p = validate({ v: 1, lessons: {}, exercises: {}, quiz: {}, xp: 0, days: [] })!; persist(); if (status) status.textContent = 'Progress reset.';
+    if (!window.confirm(T.resetConfirm)) return;
+    p = validate({ v: 1, lessons: {}, exercises: {}, quiz: {}, xp: 0, days: [] })!; persist(); if (status) status.textContent = T.resetDone;
   });
 
   /* ---------- course content: expand or collapse every module at once ---------- */
@@ -79,7 +82,7 @@ function init(root: HTMLElement): void {
   expand?.addEventListener('click', () => {
     const open = expand.getAttribute('aria-pressed') !== 'true';
     root.querySelectorAll<HTMLDetailsElement>('.ac-modules details').forEach((d) => (d.open = open));
-    expand.setAttribute('aria-pressed', String(open)); expand.textContent = open ? 'Collapse all modules' : 'Expand all modules';
+    expand.setAttribute('aria-pressed', String(open)); expand.textContent = open ? T.collapseAll : T.expandAll;
   });
   // The player's sidebar starts scrolled to the current lesson.
   root.querySelector<HTMLElement>('.ac-side-lesson.is-current')?.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
@@ -92,11 +95,11 @@ function init(root: HTMLElement): void {
   /* ---------- Python runtime ---------- */
   const w = window as unknown as { __TOBBYO_PYODIDE__?: string };
   const packages = (root.dataset.packages ?? '').split(' ').filter(Boolean);
-  const runtime = new Runtime(w.__TOBBYO_PYODIDE__ ?? root.dataset.pyodide ?? '', root.dataset.worker ?? '', packages);
+  const runtime = new Runtime(w.__TOBBYO_PYODIDE__ ?? root.dataset.pyodide ?? '', root.dataset.worker ?? '', packages, pageLocale());
   const runtimeLine = root.querySelector<HTMLElement>('[data-runtime]');
   runtime.onState((s, detail) => {
-    if (runtimeLine) runtimeLine.textContent = s === 'loading' ? (detail ?? 'Starting Python in your browser. The first time, this downloads the interpreter; after that it is cached.')
-      : s === 'ready' ? 'Python is ready.' : s === 'unavailable' ? (detail ?? 'Running code is not available in this build. You can still read the lesson and the solutions.') : '';
+    if (runtimeLine) runtimeLine.textContent = s === 'loading' ? (detail ?? T.runtimeLoading)
+      : s === 'ready' ? T.runtimeReady : s === 'unavailable' ? (detail ?? T.runtimeUnavailable) : '';
     root.classList.toggle('py-ready', s === 'ready'); root.classList.toggle('py-unavailable', s === 'unavailable');
   });
   // Start Python as soon as the learner shows intent, so the first Run is quick.
@@ -108,8 +111,8 @@ function init(root: HTMLElement): void {
   function showOutput(el: HTMLElement, r: RunResult): void {
     el.hidden = false;
     const out = r.output ? `<span class="out-text">${esc(r.output)}</span>` : '';
-    const err = r.error ? `<span class="out-error">${esc(r.error.text)}</span>${r.error.hint ? `<span class="out-hint"><strong>Hint:</strong> ${esc(r.error.hint)}</span>` : ''}` : '';
-    el.innerHTML = out + err || '<span class="out-empty">(no output)</span>';
+    const err = r.error ? `<span class="out-error">${esc(r.error.text)}</span>${r.error.hint ? `<span class="out-hint"><strong>${esc(T.hintLabel)}</strong> ${esc(r.error.hint)}</span>` : ''}` : '';
+    el.innerHTML = out + err || `<span class="out-empty">${esc(T.noOutput)}</span>`;
   }
   // Each line of the Program input box answers one input() call, as if typed and followed by Enter.
   // An empty line (including an empty box) is an empty answer, exactly like pressing Enter on its own.
@@ -118,9 +121,9 @@ function init(root: HTMLElement): void {
     return v === undefined ? [] : v.replace(/\r/g, '').split('\n');
   };
   async function busy<T>(btns: HTMLButtonElement[], statusEl: HTMLElement | null, f: () => Promise<T>): Promise<T | null> {
-    btns.forEach((b) => (b.disabled = true)); if (statusEl) statusEl.textContent = runtime.state === 'ready' ? 'Running…' : 'Starting Python…';
-    try { return await f(); } catch { if (statusEl) statusEl.textContent = 'Python is not available right now.'; return null; }
-    finally { btns.forEach((b) => (b.disabled = false)); if (statusEl && statusEl.textContent !== 'Python is not available right now.') statusEl.textContent = ''; }
+    btns.forEach((b) => (b.disabled = true)); if (statusEl) statusEl.textContent = runtime.state === 'ready' ? T.running : T.starting;
+    try { return await f(); } catch { if (statusEl) statusEl.textContent = T.notAvailable; return null; }
+    finally { btns.forEach((b) => (b.disabled = false)); if (statusEl && statusEl.textContent !== T.notAvailable) statusEl.textContent = ''; }
   }
 
   /* ---------- runnable examples ---------- */
@@ -160,7 +163,7 @@ function init(root: HTMLElement): void {
     const prior = p.exercises[id];
     const mark = (done: boolean, viaSolution = false) => {
       exercises.set(id, done); box.classList.toggle('is-passed', done);
-      state.textContent = done ? (viaSolution ? 'Solved with the solution' : 'Passed') : '';
+      state.textContent = done ? (viaSolution ? T.solvedWithSolution : T.passed) : '';
       updateCompletion();
     };
     if (prior) mark(true, !!prior.solution);
@@ -171,12 +174,12 @@ function init(root: HTMLElement): void {
       if (r.output || r.error) showOutput(out, r); else out.hidden = true;
       if (r.passed) {
         result.className = 'ex-result is-pass';
-        result.innerHTML = `<strong>All ${r.checks} checks passed.</strong> ${!p.exercises[id] ? `+${xp} XP` : 'Nice, still correct.'}`;
-        if (!p.exercises[id]) { p.exercises[id] = { at: Date.now() }; award(xp, 'exercise complete'); }
+        result.innerHTML = `<strong>${esc(T.allPassed(r.checks))}</strong> ${!p.exercises[id] ? `+${xp} XP` : esc(T.stillCorrect)}`;
+        if (!p.exercises[id]) { p.exercises[id] = { at: Date.now() }; award(xp, T.whyExercise); }
         mark(true, !!p.exercises[id]?.solution);
       } else {
         result.className = 'ex-result is-fail';
-        result.innerHTML = `<strong>Not yet.</strong> ${esc((r as GradeResult).failure ?? 'Some checks did not pass.')}`;
+        result.innerHTML = `<strong>${esc(T.notYet)}</strong> ${esc((r as GradeResult).failure ?? T.someFailed)}`;
       }
     }
     box.querySelector('[data-check]')!.addEventListener('click', () => void check());
@@ -191,10 +194,10 @@ function init(root: HTMLElement): void {
       if (!hints.some((h) => h.hidden)) (e.currentTarget as HTMLButtonElement).disabled = true;
     });
     box.querySelector('[data-solution]')!.addEventListener('click', () => {
-      if (!p.exercises[id] && !window.confirm('Show the solution? You can still finish the lesson, but you will not earn XP for this exercise.')) return;
+      if (!p.exercises[id] && !window.confirm(T.solutionConfirm)) return;
       ed.set(data.solution);
       if (!p.exercises[id]) { p.exercises[id] = { at: Date.now(), solution: true }; touch(p); persist(); mark(true, true); }
-      result.className = 'ex-result'; result.innerHTML = 'Here is one solution. Run it, read it line by line, then try changing it.';
+      result.className = 'ex-result'; result.textContent = T.solutionShown;
     });
   });
 
@@ -206,14 +209,14 @@ function init(root: HTMLElement): void {
     const opts = [...q.querySelectorAll<HTMLButtonElement>('[data-option]')];
     const reveal = (chosen: number) => {
       opts.forEach((o, j) => { o.setAttribute('aria-pressed', String(j === chosen)); o.classList.toggle('is-right', j === answer); o.classList.toggle('is-wrong', j === chosen && j !== answer); });
-      fb.hidden = false; fb.innerHTML = `<strong>${chosen === answer ? 'Correct.' : `Not quite: the answer is ${'ABCDEF'[answer]}.`}</strong> ${explain}`;
+      fb.hidden = false; fb.innerHTML = `<strong>${esc(chosen === answer ? T.correct : T.notQuite('ABCDEF'[answer]!))}</strong> ${explain}`;
       q.classList.add('is-answered');
     };
     if (p.quiz[qid]) reveal(answer);
     opts.forEach((o, j) => o.addEventListener('click', () => {
       const first = !p.quiz[qid];
       reveal(j);
-      if (first) { p.quiz[qid] = { at: Date.now(), first: j === answer }; if (j === answer) award(5, 'correct first time'); else { touch(p); persist(); } }
+      if (first) { p.quiz[qid] = { at: Date.now(), first: j === answer }; if (j === answer) award(5, T.whyQuiz); else { touch(p); persist(); } }
       updateCompletion();
     }));
   });
@@ -224,17 +227,17 @@ function init(root: HTMLElement): void {
     const exDone = exIds.filter((x) => p.exercises[x]).length;
     const qDone = root.querySelectorAll('[data-quiz-q].is-answered').length;
     const ready = exDone === exIds.length && qDone >= quizTotal;
-    if (p.lessons[lessonKey!]) { completeText.textContent = 'Lesson complete. On to the next one.'; completeBtn.disabled = true; completeBtn.classList.add('is-done'); return; }
+    if (p.lessons[lessonKey!]) { completeText.textContent = T.lessonDone; completeBtn.disabled = true; completeBtn.classList.add('is-done'); return; }
     completeBtn.disabled = !ready;
-    completeText.textContent = ready ? 'Everything done. Lock in this lesson.' : `To finish: ${exIds.length ? `${exDone}/${exIds.length} exercises` : ''}${exIds.length && quizTotal ? ' and ' : ''}${quizTotal ? `${qDone}/${quizTotal} quiz questions` : ''}.`;
+    completeText.textContent = ready ? T.readyToFinish : T.toFinish(exDone, exIds.length, qDone, quizTotal);
   }
   completeBtn?.addEventListener('click', () => {
     if (p.lessons[lessonKey!]) return;
     p.lessons[lessonKey!] = Date.now();
-    award(10, 'lesson complete');
+    award(10, T.whyLesson);
     const mod = root.dataset.module!;
     const inModule = [...root.querySelectorAll<HTMLElement>(`.map-module.is-current .map-lesson:not(.is-soon)`)].map((li) => li.dataset.lessonKey!);
-    if (inModule.length && inModule.every((k) => p.lessons[k])) { p.xp += 50; persist(); say(`Module complete · station ${mod.slice(1)} locked · +50 XP`, true); }
+    if (inModule.length && inModule.every((k) => p.lessons[k])) { p.xp += 50; persist(); say(T.moduleComplete(mod.slice(1)), true); }
     updateCompletion(); renderMeters();
     root.querySelector<HTMLAnchorElement>('[data-next-lesson]')?.focus();
   });

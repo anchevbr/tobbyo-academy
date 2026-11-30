@@ -39,6 +39,39 @@ _HINTS = {
     "ModuleNotFoundError": "This module is not available here. Check the name; only the standard library and the packages used in the course are installed.",
 }
 
+# The same hints in Greek (draft, to be reviewed by a native speaker with the rest of the Greek interface).
+_HINTS_EL = {
+    "NameError": "Η Python δεν ξέρει ακόμη αυτό το όνομα. Έλεγξε την ορθογραφία, και βεβαιώσου ότι ορίζεται (παίρνει τιμή) πριν το χρησιμοποιήσεις.",
+    "SyntaxError": "Η Python δεν μπόρεσε να διαβάσει αυτή τη γραμμή. Ψάξε για άνω-κάτω τελεία, παρένθεση ή εισαγωγικό που λείπει, κοντά στο σημάδι ^.",
+    "IndentationError": "Η εσοχή (τα κενά στην αρχή των γραμμών) δεν είναι σταθερή. Τα μπλοκ κάτω από if, for, while και def θέλουν την ίδια εσοχή, συνήθως 4 κενά.",
+    "TypeError": "Μια πράξη πήρε τιμή λάθος τύπου, για παράδειγμα κείμενο συν αριθμό. Μετάτρεψε το ένα από τα δύο, π.χ. str(number) ή int(text).",
+    "ZeroDivisionError": "Η διαίρεση με το μηδέν δεν ορίζεται. Έλεγξε την τιμή με την οποία διαιρείς πριν διαιρέσεις.",
+    "IndexError": "Ζήτησες μια θέση που δεν υπάρχει. Θυμήσου ότι οι θέσεις ξεκινούν από το 0 και η τελευταία είναι len(...) - 1.",
+    "KeyError": "Αυτό το κλειδί δεν υπάρχει στο λεξικό. Έλεγξε την ορθογραφία του, ή χρησιμοποίησε .get(key) για να πάρεις None αντί για σφάλμα.",
+    "ValueError": "Η τιμή έχει σωστό τύπο αλλά δεν μπορεί να χρησιμοποιηθεί, για παράδειγμα int('hello').",
+    "AttributeError": "Αυτή η τιμή δεν έχει αυτή τη μέθοδο ή αυτό το χαρακτηριστικό. Έλεγξε την ορθογραφία και τον τύπο της τιμής.",
+    "UnboundLocalError": "Σε αυτό το όνομα δίνεται τιμή κάπου μέσα στη συνάρτηση, οπότε η Python το θεωρεί τοπικό σε όλη τη συνάρτηση, αλλά εδώ χρησιμοποιείται πριν πάρει τιμή. Δώσ' το ως παράμετρο, ή δώσε του τιμή πρώτα.",
+    "AssertionError": "Ένα assert βρήκε ότι η συνθήκη του ήταν False. Η γραμμή του assert λέει τι περιμέναμε· σύγκρινέ το με αυτό που έβγαλε ο κώδικάς σου.",
+    "RecursionError": "Η συνάρτηση καλεί συνέχεια τον εαυτό της χωρίς να σταματά. Έλεγξε τη βασική περίπτωση.",
+    "EOFError": "Το πρόγραμμα ζήτησε περισσότερη είσοδο από όση δόθηκε. Πρόσθεσε άλλη μία γραμμή στο πλαίσιο Είσοδος προγράμματος.",
+    "ModuleNotFoundError": "Αυτό το module δεν είναι διαθέσιμο εδώ. Έλεγξε το όνομα· είναι εγκατεστημένα μόνο η βασική βιβλιοθήκη και τα πακέτα που χρησιμοποιεί το σεμινάριο.",
+}
+
+# Other messages the harness writes, by language. The page sends its language with each request.
+_TEXT = {
+    "en": {"hints": _HINTS, "repeated": "  [the same lines repeated {} more times]\n", "more": "  [... {} more lines ...]\n",
+           "stopped": "Your code stopped with an error, so the checks could not run.", "check": "A check did not pass.",
+           "crashed": "A check could not run: {}: {}"},
+    "el": {"hints": _HINTS_EL, "repeated": "  [οι ίδιες γραμμές επαναλήφθηκαν άλλες {} φορές]\n", "more": "  [... άλλες {} γραμμές ...]\n",
+           "stopped": "Ο κώδικάς σου σταμάτησε με σφάλμα, οπότε οι έλεγχοι δεν μπόρεσαν να τρέξουν.", "check": "Ένας έλεγχος δεν πέτυχε.",
+           "crashed": "Ένας έλεγχος δεν μπόρεσε να τρέξει: {}: {}"},
+}
+_LOCALE = {"value": "en"}
+
+
+def _t():
+    return _TEXT.get(_LOCALE["value"], _TEXT["en"])
+
 
 def _friendly_error(exc):
     """Traceback limited to the learner's own code, plus a plain-language hint."""
@@ -62,11 +95,11 @@ def _friendly_error(exc):
                 parts.append("    " + f.line + "\n")
         collapsed = len(frames) - sum(1 for p in parts if p.startswith("  line"))
         if collapsed:
-            parts.append("  [the same lines repeated {} more times]\n".format(collapsed))
+            parts.append(_t()["repeated"].format(collapsed))
         if len(parts) > 60:  # any other very deep traceback: keep the start and the end
-            parts = parts[:20] + ["  [... {} more lines ...]\n".format(len(parts) - 40)] + parts[-20:]
+            parts = parts[:20] + [_t()["more"].format(len(parts) - 40)] + parts[-20:]
         text = ("Traceback (most recent call last):\n" + "".join(parts) if parts else "") + "{}: {}".format(name, exc)
-    return {"type": name, "message": str(exc), "line": line, "text": text.rstrip(), "hint": _HINTS.get(name, "")}
+    return {"type": name, "message": str(exc), "line": line, "text": text.rstrip(), "hint": _t()["hints"].get(name, "")}
 
 
 def _make_input(stdin_lines, out):
@@ -161,14 +194,14 @@ def _grade(code, tests, stdin_lines, files):
     output, error = _execute(code, ns, stdin_lines)
     result = {"output": output, "error": error, "passed": False, "checks": 0, "failure": None}
     if error is not None:
-        result["failure"] = "Your code stopped with an error, so the checks could not run."
+        result["failure"] = _t()["stopped"]
         return result
     counter = {"n": 0}
 
-    def check(condition, message="A check did not pass."):
+    def check(condition, message=None):
         counter["n"] += 1
         if not condition:
-            raise CheckFailed(message)
+            raise CheckFailed(message if message is not None else _t()["check"])
 
     env = dict(ns)
     env.update({
@@ -187,7 +220,7 @@ def _grade(code, tests, stdin_lines, files):
     except CheckFailed as exc:
         result["failure"] = str(exc)
     except Exception as exc:  # a check that crashes is reported as a failure, with the reason
-        result["failure"] = "A check could not run: {}: {}".format(type(exc).__name__, exc)
+        result["failure"] = _t()["crashed"].format(type(exc).__name__, exc)
     finally:
         sys.stdout = saved
     result["checks"] = counter["n"]
@@ -196,6 +229,7 @@ def _grade(code, tests, stdin_lines, files):
 
 def _tobbyo_entry(payload_json):
     p = json.loads(payload_json)
+    _LOCALE["value"] = p.get("locale") or "en"
     if p.get("mode") == "grade":
         return json.dumps(grade(p["code"], p["tests"], p.get("stdin"), p.get("files")))
     return json.dumps(run(p["code"], p.get("stdin"), p.get("files")))

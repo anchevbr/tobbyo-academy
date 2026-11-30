@@ -31,6 +31,11 @@ FENCE = re.compile(r"^(`{3,})([^\n`]*)\n(.*?)^\1[ \t]*$", re.M | re.S)
 def verify_course(course_id):
     base = os.path.join(ROOT, "courses", course_id)
     course = yaml.safe_load(open(os.path.join(base, "course.yaml"), encoding="utf8"))
+    # A translation may give the lesson titles in its language (<locale>/course.yaml); lessons must match those.
+    overlay_path = os.path.join(base, LOCALE, "course.yaml")
+    titles = {}
+    if LOCALE != "en" and os.path.exists(overlay_path):
+        titles = (yaml.safe_load(open(overlay_path, encoding="utf8")) or {}).get("lessons") or {}
     problems, stats = [], {"lessons": 0, "examples": 0, "exercises": 0, "quiz": 0, "minutes_published": 0}
     texts = {}
     for part in course["parts"]:
@@ -44,8 +49,9 @@ def verify_course(course_id):
                 texts[key] = text
                 front = yaml.safe_load(text.split("---")[1])
                 stats["lessons"] += 1
-                if front.get("title") != lesson["title"]:
-                    problems.append("{}: title {!r} differs from course.yaml {!r}".format(key, front.get("title"), lesson["title"]))
+                expected = titles.get(key, lesson["title"])
+                if front.get("title") != expected:
+                    problems.append("{}: title {!r} differs from course.yaml {!r}".format(key, front.get("title"), expected))
                 if not (10 <= len(str(front.get("description", ""))) <= 220):
                     problems.append("{}: description must be 10 to 220 characters (it is {})".format(key, len(str(front.get("description", "")))))
                 # Lessons whose code imports a Pyodide package must declare it, or the browser will not load it.

@@ -7,6 +7,7 @@
  */
 import { raw, escape, type SafeHtml } from '../lib/html.ts';
 import type { Course } from '../academy/content.ts';
+import { pageStrings } from '../i18n/index.ts';
 
 const C = { graphite: '#15171C', graphite2: '#1E2026', cell: '#1A1C22', line: '#353841', stone: '#4A4E58', muted: '#B9B6B0', bone: '#F4F0EA', kiln: '#FF7A45' };
 const SANS = "Commissioner, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
@@ -56,17 +57,18 @@ function modulesMotif(): string {
 
 /** The course route: one station per module, parts separated, ending in the final exam. */
 function rail(c: Course): string {
+  const t = pageStrings(c.locale).thumb;
   const parts = c.partsResolved.map((p) => p.modules.length);
   const total = parts.reduce((a, b) => a + b, 0) + (parts.length - 1) * 1.5 + 1.5;
   const x0 = 40; const x1 = 600; const step = (x1 - x0 - 14) / total; const y = 286;
   let out = `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${C.line}" stroke-width="1.5"/>`;
   let x = x0;
   parts.forEach((n, pi) => {
-    out += `<text x="${x}" y="${y - 16}" font-family="${MONO}" font-size="10" letter-spacing="1" fill="${C.muted}">PART ${pi + 1}</text>`;
+    out += `<text x="${x}" y="${y - 16}" font-family="${MONO}" font-size="10" letter-spacing="1" fill="${C.muted}">${escape(t.part(pi + 1))}</text>`;
     for (let i = 0; i < n; i++) { out += `<rect x="${x}" y="${y - 5}" width="10" height="10" fill="${C.graphite}" stroke="${C.stone}" stroke-width="1.5"/>`; x += step; }
     x += step * 1.5;
   });
-  out += `<text x="${x1}" y="${y - 16}" font-family="${MONO}" font-size="10" letter-spacing="1" fill="${C.kiln}" text-anchor="end">EXAM</text>`;
+  out += `<text x="${x1}" y="${y - 16}" font-family="${MONO}" font-size="10" letter-spacing="1" fill="${C.kiln}" text-anchor="end">${escape(t.exam)}</text>`;
   out += `<path transform="translate(${x1 - 16} ${y - 8})" d="M0 0H16V16H10.3V7.6H5.7V16H0Z" fill="${C.kiln}"/>`;
   return out;
 }
@@ -79,7 +81,8 @@ export function courseThumbnail(c: Course, opts: { cls?: string; label?: string 
   const id = `ct-${c.id}`;
   const { lines, size } = titleLines(c.short);
   const lessons = c.lessons.length;
-  const meta = `${Math.round(c.minutes / 60)} HOURS · ${lessons} LESSONS · FREE`;
+  const t = pageStrings(c.locale).thumb;
+  const meta = t.meta(Math.round(c.minutes / 60), lessons);
   const titleY = lines.length === 1 ? 128 : 112;
   const a11y = opts.label ? `role="img" aria-label="${escape(opts.label)}"` : 'aria-hidden="true" focusable="false"';
   const svg = `<svg class="${escape(opts.cls ?? 'course-thumb')}" viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" ${a11y}>
@@ -87,7 +90,7 @@ export function courseThumbnail(c: Course, opts: { cls?: string; label?: string 
 <linearGradient id="${id}-fade" x1="0" x2="1" y1="0" y2="0"><stop offset="0.35" stop-color="${C.graphite}" stop-opacity="1"/><stop offset="1" stop-color="${C.graphite}" stop-opacity="0.2"/></linearGradient></defs>
 <rect width="640" height="360" fill="${C.graphite}"/><rect width="640" height="360" fill="url(#${id}-pf)"/><rect width="640" height="360" fill="url(#${id}-fade)"/>
 <rect x="40" y="52" width="16" height="3" fill="${C.kiln}"/>
-<text x="66" y="58" font-family="${MONO}" font-size="12" font-weight="500" letter-spacing="1.6" fill="${C.kiln}">TOBBYO ACADEMY · COURSE ${String(c.thumbnail.number).padStart(2, '0')}</text>
+<text x="66" y="58" font-family="${MONO}" font-size="12" font-weight="500" letter-spacing="1.6" fill="${C.kiln}">${escape(t.kicker(String(c.thumbnail.number).padStart(2, '0')))}</text>
 ${lines.map((l, i) => `<text x="38" y="${titleY + i * (size + 4)}" font-family="${SANS}" font-size="${size}" font-weight="600" letter-spacing="-0.5" fill="${C.bone}">${escape(l)}</text>`).join('')}
 <text x="40" y="${titleY + (lines.length - 1) * (size + 4) + 38}" font-family="${SANS}" font-size="17" fill="${C.muted}">${escape(c.thumbnail.tagline)}</text>
 ${c.thumbnail.motif === 'network' ? networkMotif() : modulesMotif()}

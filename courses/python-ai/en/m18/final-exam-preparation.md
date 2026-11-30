@@ -431,4 +431,4 @@ If you got 11 or more of these 15 right, you are in good shape. If not, look at 
 
 ## When you are ready
 
-Find a quiet hour, close other work and [start the final exam](/en/academy/python-ai/exam/). Good luck. You have done the hard part already: from your first `print` to a working, tested and honestly documented machine learning model.
+Find a quiet hour, close other work and [start the final exam](../../exam/). Good luck. You have done the hard part already: from your first `print` to a working, tested and honestly documented machine learning model.

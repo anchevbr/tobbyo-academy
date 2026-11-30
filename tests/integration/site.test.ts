@@ -6,9 +6,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { createApp } from '../../server/server.ts';
+import { builtLocales, type Locale } from '../../src/i18n/index.ts';
 
 const root = new URL('../../dist/', import.meta.url).pathname;
-const manifest = JSON.parse(readFileSync(join(root, 'build-manifest.json'), 'utf8')) as { routes: { url: string; kind: string }[] };
+const manifest = JSON.parse(readFileSync(join(root, 'build-manifest.json'), 'utf8')) as { locales: Locale[]; routes: { url: string; kind: string; locale: string }[] };
 const server = createApp({ root, dataDir: mkdtempSync(join(tmpdir(), 'tb-site-')), log: false });
 let base = '';
 before(async () => { await new Promise<void>((r) => server.listen(0, '127.0.0.1', r)); base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`; });
@@ -21,6 +22,16 @@ test('every page is built at the root of the Academy origin, with the same addre
   assert.ok(manifest.routes.filter((r) => r.kind === 'lesson').length >= 100);
   for (const u of urls) assert.ok(existsSync(join(root, u, 'index.html')), u);
   assert.ok(!urls.some((u) => u.startsWith('/en/')), 'no main-site paths');
+});
+
+test('a production build has only the reviewed languages; English pages say lang="en"', async () => {
+  assert.deepEqual(manifest.locales, builtLocales(false));
+  for (const r of manifest.routes) assert.ok((manifest.locales as string[]).includes(r.locale), r.url);
+  if (!(manifest.locales as string[]).includes('el')) {
+    assert.ok(!manifest.routes.some((r) => r.url.startsWith('/el/')), 'no Greek pages until a native speaker has reviewed them');
+    assert.equal((await get('/el/')).status, 404);
+  }
+  assert.match((await get('/')).body, /<html lang="en"/);
 });
 
 test('pages: canonical on the Academy origin, one h1, the shell links back to tobbyo.com', async () => {

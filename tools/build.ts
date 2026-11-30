@@ -14,6 +14,7 @@ import { buildPages } from '../src/pages/routes.ts';
 import { academyAssets } from '../src/pages/academy.ts';
 import { documentHtml, INLINE_SCRIPT, type Assets } from '../src/pages/layout.ts';
 import { absolute, type Ctx, type Page } from '../src/pages/site.ts';
+import { builtLocales, localKey, pageStrings, SOURCE_LOCALE, type Locale } from '../src/i18n/index.ts';
 import { raw } from '../src/lib/html.ts';
 import { vendorPackages, type Lock } from './pyodide-packages.ts';
 
@@ -28,9 +29,12 @@ const xml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 
-/* 1. Courses and pages */
-const courses = loadAcademy();
-const pages = buildPages(courses);
+/* 1. Courses and pages, in every language of this build (unreviewed languages only in preview builds) */
+const locales = builtLocales(BUILD_MODE === 'preview');
+const coursesIn = new Map<Locale, ReturnType<typeof loadAcademy>>(locales.map((l) => [l, loadAcademy(undefined, l)]));
+const courses = coursesIn.get(SOURCE_LOCALE)!;
+const pages = new Map<string, Page>();
+for (const l of locales) for (const [k, p] of buildPages(coursesIn.get(l)!, l)) pages.set(k, p);
 
 /* 2. Static files */
 cpSync(join(ROOT, 'public'), OUT, { recursive: true });
@@ -92,7 +96,7 @@ if (existsSync(join(pyodideDir, 'pyodide.js'))) {
   }
   academyAssets.pyodide = `/pyodide/${ver}/`;
   // Packages that published lessons need (e.g. numpy), downloaded once from the Pyodide release, sha256-checked, cached.
-  const needed = [...new Set(courses.flatMap((c) => c.lessons.filter((l) => l.available).flatMap((l) => l.packages)))];
+  const needed = [...new Set([...coursesIn.values()].flat().flatMap((c) => c.lessons.filter((l) => l.available).flatMap((l) => l.packages)))];
   if (needed.length) {
     const lock = JSON.parse(readFileSync(join(pyodideDir, 'pyodide-lock.json'), 'utf8')) as Lock;
     const r = await vendorPackages({ lock, names: needed, version: ver, cacheDir: join(ROOT, '.cache/pyodide-packages') });
@@ -107,12 +111,20 @@ if (existsSync(join(pyodideDir, 'pyodide.js'))) {
 /* 6. Pages */
 const preloads = commissioner.length ? raw(commissioner.slice(0, 2).map((f) => `<link rel="preload" href="/fonts/${f}" as="font" type="font/woff2" crossorigin>`).join('')) : raw('');
 const assets: Assets = { css: cssName, js: jsNames.site!, academyJs: jsNames.academy!, examJs: jsNames.exam!, fontPreloads: preloads };
-const ctxFor = (p: Page): Ctx => ({ page: p, courses, link: (key) => pages.get(key)?.url ?? null });
+const ctxFor = (p: Page): Ctx => ({
+  page: p, courses: coursesIn.get(p.locale)!, locale: p.locale, t: pageStrings(p.locale),
+  link: (key) => pages.get(localKey(p.locale, key))?.url ?? null,
+  sourceLink: (key) => pages.get(localKey(SOURCE_LOCALE, key))?.url ?? null,
+  // The same page in the other languages: only real translations (hreflang must not point at a different page).
+  alternates: p.kind === 'notfound' ? [] : locales.filter((l) => l !== p.locale)
+    .map((l) => ({ locale: l, url: pages.get(localKey(l, p.neutral))?.url ?? '' })).filter((x) => x.url),
+});
 let bytes = 0;
 for (const p of pages.values()) {
   const out = documentHtml(ctxFor(p), assets);
   bytes += out.length;
-  write(p.kind === 'notfound' ? '404.html' : `${p.url}index.html`, out);
+  // Each language has its own "not found" page: /404.html, /el/404.html.
+  write(p.kind === 'notfound' ? `${p.key.slice(1)}.html` : `${p.url}index.html`, out);
 }
 
 /* 7. Sitemap and robots.txt */
@@ -143,10 +155,10 @@ write('_headers', `/*\n${Object.entries(headers).map(([k, v]) => `  ${k}: ${v}`)
 
 /* 9. Build manifest for tests and reports */
 write('build-manifest.json', JSON.stringify({
-  mode: BUILD_MODE, courses: courses.map((c) => c.id), pages: pages.size, indexable: [...pages.values()].filter(indexable).length,
+  mode: BUILD_MODE, locales, courses: courses.map((c) => c.id), pages: pages.size, indexable: [...pages.values()].filter(indexable).length,
   css: { file: cssName, bytes: Buffer.byteLength(css) }, js: Object.fromEntries(js.outputFiles.map((f) => [f.path.slice(f.path.indexOf('/assets/')), f.contents.byteLength])),
   pyodide: academyAssets.pyodide || null,
-  routes: [...pages.values()].filter((p) => p.kind !== 'notfound').map((p) => ({ url: p.url, key: p.key, kind: p.kind, status: p.status, noindex: p.noindex })),
+  routes: [...pages.values()].filter((p) => p.kind !== 'notfound').map((p) => ({ url: p.url, key: p.key, locale: p.locale, kind: p.kind, status: p.status, noindex: p.noindex })),
 }, null, 2));
 
-console.log(`Built ${pages.size} pages (${[...pages.values()].filter(indexable).length} indexable) of ${courses.length} course${courses.length === 1 ? '' : 's'} in ${BUILD_MODE} mode → ${OUT.replace(ROOT, '')} · CSS ${(Buffer.byteLength(css) / 1024).toFixed(1)} KB · HTML ${(bytes / 1024 / 1024).toFixed(2)} MB · ${Math.round(performance.now() - started)} ms`);
+console.log(`Built ${pages.size} pages (${[...pages.values()].filter(indexable).length} indexable) of ${courses.length} course${courses.length === 1 ? '' : 's'} in ${locales.join(', ')}, ${BUILD_MODE} mode → ${OUT.replace(ROOT, '')} · CSS ${(Buffer.byteLength(css) / 1024).toFixed(1)} KB · HTML ${(bytes / 1024 / 1024).toFixed(2)} MB · ${Math.round(performance.now() - started)} ms`);

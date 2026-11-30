@@ -3,6 +3,20 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.10.0 · 2026-11-30
+
+Module 8, *Files and data formats*, rewritten in the same style.
+
+- **Files as a program's memory**: modes explained with what happens to an existing file, why closing matters and
+  how `with` closes for you, paths as addresses with `pathlib`, encodings, missing files.
+- **New lesson**: *Turning lines into data* (records, fields and separators, cleaning, comments and blank lines,
+  `split(sep, 1)`, reporting bad lines by number, writing a report file). Module 8 is now 6 lessons, about
+  3 h 40 min (was 2 h 50 min).
+- CSV with the reasons behind the csv module (quoted commas), `DictReader`/`DictWriter`, and semicolon files with
+  decimal commas; JSON with its types side by side with Python's, nested data, `get` chains and saved state.
+- **More practice**: 9 → 20 exercises and 29 quiz questions; the log-analyser checkpoint gets a format guide and a
+  warm-up. The Greek station names in the JSON lesson are gone. 5,400 → 13,700 words.
+
 ## 1.9.0 · 2026-11-30
 
 Module 7, *Errors, debugging and testing*, rewritten in the same style (Part 2 begins).

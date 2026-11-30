@@ -134,13 +134,14 @@ parts:
           - { id: checkpoint-bug-hunt, title: "Checkpoint: bug hunt", minutes: 45 }
       - id: m08
         title: Files and data formats
-        summary: "Read and write files, and work with CSV and JSON, the formats most real data arrives in."
+        summary: "Make programs remember: read and write files, turn lines of text into data, and work with CSV and JSON, the formats most real data comes in."
         lessons:
           - { id: text-files, title: "Reading and writing text files", minutes: 35 }
-          - { id: with-and-paths, title: "with blocks and file paths", minutes: 25 }
+          - { id: with-and-paths, title: "with blocks and file paths", minutes: 35 }
+          - { id: parsing-text, title: "Turning lines into data", minutes: 35 }
           - { id: csv, title: "CSV data", minutes: 35 }
           - { id: json, title: "JSON data", minutes: 35 }
-          - { id: checkpoint-log-analyser, title: "Checkpoint: log analyser", minutes: 40 }
+          - { id: checkpoint-log-analyser, title: "Checkpoint: log analyser", minutes: 45 }
       - id: m09
         title: The standard library
         summary: "Use the modules that come with Python: math, random, dates and times, collections, itertools and functools."

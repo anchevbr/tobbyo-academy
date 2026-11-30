@@ -16,6 +16,14 @@ audience:
   - "Complete beginners who have never written code"
   - "People who know a little programming and want a structured path"
   - "Professionals who want to understand how AI systems actually work"
+requirements:
+  - "No programming experience. The course starts from your first line of code."
+  - "A computer with a current web browser: Chrome, Edge, Firefox or Safari. Nothing to install."
+  - "School mathematics. What machine learning needs beyond it, such as gradient descent, is explained when it is used."
+  - "About an hour a day, if you want to finish in about two months."
+about:
+  - "This course takes you from your first line of Python to a neural network you build and train yourself. Every lesson mixes short explanations with real Python you can edit and run, and exercises that check your answer as soon as you submit it."
+  - "It is written for people who want to understand how programs and AI systems work, not only use them. We build things by hand before using libraries, so you know what the libraries do for you."
 outcomes:
   - "Write clear, tested Python programs of a few hundred lines"
   - "Read and fix errors with confidence"

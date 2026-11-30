@@ -129,7 +129,7 @@ export function documentHtml(ctx: Ctx, assets: Assets): string {
   const p = ctx.page;
   const main = p.render(ctx);
   return html`<!doctype html>
-<html lang="en" data-page="${p.kind}">
+<html lang="en" data-page="${p.kind}"${p.kind === 'lesson' ? raw(' class="is-player"') : ''}>
 <head>
 <script>${raw(INLINE_SCRIPT)}</script>
 ${head(p, assets)}
@@ -140,8 +140,8 @@ ${p.kind === 'exam' || p.kind === 'certificate' ? html`<script type="module" src
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 ${BUILD_MODE === 'preview' ? html`<div class="preview-bar" role="note">Preview build: drafts are shown and nothing is indexed.${p.status !== 'published' ? html` <strong>This page is ${p.status}.</strong>` : ''}</div>` : ''}
-${header(ctx)}
-${breadcrumbs(ctx)}
+${p.header ? p.header(ctx) : header(ctx)}
+${p.kind === 'course' || p.kind === 'lesson' ? '' : breadcrumbs(ctx)}
 <main id="main" tabindex="-1">${main}</main>
 ${footer(ctx)}
 </body>

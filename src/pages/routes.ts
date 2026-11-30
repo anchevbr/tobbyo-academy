@@ -1,13 +1,13 @@
 /** Every page of the Academy: the catalogue, each course, its published lessons, its final exam, and the certificate check. */
 import { academy } from '../../config/academy.ts';
 import { coursePath, lessonPath, examOpen, examPath, type Course } from '../academy/content.ts';
-import { academyLanding, coursePage, lessonPage, examPage, certificatePage, notFoundPage } from './academy.ts';
+import { academyLanding, coursePage, lessonPage, playerBar, examPage, certificatePage, notFoundPage } from './academy.ts';
 import { absolute, urlOf, ORG, type Crumb, type Page } from './site.ts';
 
 /** Course ids that would clash with the site's own paths. */
 const RESERVED = new Set(['certificate', 'api', 'assets', 'fonts', 'icons', 'brand', 'patterns', 'og', 'pyodide', 'healthz', '404']);
 
-type Base = Omit<Page, 'url' | 'noindex' | 'status' | 'headings' | 'jsonld' | 'crumbs'> & Partial<Pick<Page, 'noindex' | 'status' | 'headings' | 'jsonld' | 'lastmod'>>;
+type Base = Omit<Page, 'url' | 'noindex' | 'status' | 'headings' | 'jsonld' | 'crumbs'> & Partial<Pick<Page, 'noindex' | 'status' | 'headings' | 'jsonld' | 'lastmod' | 'header'>>;
 const mk = (p: Base): Page => ({ noindex: false, status: 'published', headings: [], jsonld: [], crumbs: [], url: urlOf(p.key), ...p });
 
 export function buildPages(courses: Course[]): Map<string, Page> {
@@ -23,7 +23,7 @@ export function buildPages(courses: Course[]): Map<string, Page> {
         hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: `PT${Math.round(c.minutes / 60)}H` } }] }));
     for (const l of c.lessons.filter((x) => x.available)) {
       add(mk({ key: lessonPath(c, l), title: `${l.title} · ${c.short}`, description: l.description, kind: 'lesson',
-        status: l.status, headings: l.headings, lastmod: l.updated, render: (ctx) => lessonPage(ctx, c, l),
+        status: l.status, headings: l.headings, lastmod: l.updated, render: (ctx) => lessonPage(ctx, c, l), header: (ctx) => playerBar(ctx, c),
         jsonld: [{ '@type': 'LearningResource', name: l.title, description: l.description, learningResourceType: 'Lesson', inLanguage: 'en', isAccessibleForFree: true,
           timeRequired: `PT${l.minutes}M`, teaches: l.objectives, isPartOf: { '@type': 'Course', name: c.title, url: absolute(urlOf(key)) }, provider: ORG }] }));
     }

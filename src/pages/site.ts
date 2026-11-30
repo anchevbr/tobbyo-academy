@@ -12,6 +12,8 @@ export type Page = {
   key: string; url: string; title: string; description: string; kind: PageKind;
   noindex: boolean; status: string; lastmod?: string | undefined; headings: string[]; jsonld: object[]; crumbs: Crumb[];
   render: (ctx: Ctx) => SafeHtml;
+  /** Replaces the site header (the lesson player has its own bar). */
+  header?: ((ctx: Ctx) => SafeHtml) | undefined;
 };
 export type Ctx = {
   page: Page; courses: Course[];

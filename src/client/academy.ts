@@ -19,14 +19,17 @@ function init(root: HTMLElement): void {
   function renderMeters(): void {
     const done = Object.keys(p.lessons).length;
     const pct = total ? Math.round((Math.min(done, total) / total) * 100) : 0;
-    root.querySelectorAll<HTMLElement>('[data-meter]').forEach((m) => (m.style.width = `${pct}%`));
-    root.querySelectorAll<HTMLElement>('[data-percent]').forEach((m) => (m.textContent = `${pct}% of available lessons`));
-    root.querySelectorAll<HTMLElement>('[data-xp-total]').forEach((m) => (m.textContent = `${p.xp} XP`));
+    // The lesson player's bar sits outside the page's root, so the meters are looked up in the whole document.
+    document.querySelectorAll<HTMLElement>('[data-meter]').forEach((m) => (m.style.width = `${pct}%`));
+    document.querySelectorAll<HTMLElement>('[data-ring]').forEach((m) => m.style.setProperty('--p', String(pct)));
+    document.querySelectorAll<HTMLElement>('[data-done-count]').forEach((m) => (m.textContent = `${Math.min(done, total)} of ${total}`));
+    document.querySelectorAll<HTMLElement>('[data-xp-total]').forEach((m) => (m.textContent = `${p.xp} XP`));
     const s = streak(p.days);
-    root.querySelectorAll<HTMLElement>('[data-streak]').forEach((m) => { m.textContent = s ? `${s}-day streak` : ''; m.hidden = !s; });
+    document.querySelectorAll<HTMLElement>('[data-streak]').forEach((m) => { m.textContent = s ? `${s}-day streak` : ''; m.hidden = !s; });
     root.querySelectorAll<HTMLElement>('[data-lesson-key]').forEach((li) => li.classList.toggle('is-done', !!p.lessons[li.dataset.lessonKey!]));
-    root.querySelectorAll<HTMLElement>('.syl-module').forEach((m) => {
-      const ls = [...m.querySelectorAll<HTMLElement>('.syl-lesson--available')];
+    // Each module, on the course page and in the player's sidebar: how many of its available lessons are done.
+    root.querySelectorAll<HTMLElement>('[data-module-box]').forEach((m) => {
+      const ls = [...m.querySelectorAll<HTMLElement>('[data-lesson-key]:not(.is-soon):not(.syl-lesson--soon)')];
       const d = ls.filter((l) => p.lessons[l.dataset.lessonKey!]).length;
       const out = m.querySelector<HTMLElement>('[data-module-progress]');
       if (out) out.textContent = ls.length && d ? `${d}/${ls.length} done` : '';
@@ -70,6 +73,17 @@ function init(root: HTMLElement): void {
     if (!window.confirm('Reset all progress for this course in this browser? This cannot be undone.')) return;
     p = validate({ v: 1, lessons: {}, exercises: {}, quiz: {}, xp: 0, days: [] })!; persist(); if (status) status.textContent = 'Progress reset.';
   });
+
+  /* ---------- course content: expand or collapse every module at once ---------- */
+  const expand = root.querySelector<HTMLButtonElement>('[data-expand-all]');
+  expand?.addEventListener('click', () => {
+    const open = expand.getAttribute('aria-pressed') !== 'true';
+    root.querySelectorAll<HTMLDetailsElement>('.ac-modules details').forEach((d) => (d.open = open));
+    expand.setAttribute('aria-pressed', String(open)); expand.textContent = open ? 'Collapse all modules' : 'Expand all modules';
+  });
+  // The player's sidebar starts scrolled to the current lesson.
+  root.querySelector<HTMLElement>('.ac-side-lesson.is-current')?.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
+  if (root.querySelector('.ac-side-lesson.is-current')) window.scrollTo(0, 0);
 
   renderMeters();
   const lessonKey = root.dataset.lesson;

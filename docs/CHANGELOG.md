@@ -3,6 +3,23 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.1.0 · 2026-11-30
+
+The Academy's own look, in the layout learners know from large course platforms.
+
+- **Catalogue**: an introduction with the Academy's facts and actions, then courses as result rows (thumbnail, title,
+  summary, team, length, lessons, exercises, level, certificate, price).
+- **Course page**: a dark title band; an enrol card that floats over it and stays in view (*Start the course* becomes
+  *Continue where you left off*); *What you'll learn*; *Course content* with parts, modules that open to their lessons,
+  lengths, progress per module and *Expand all modules*; *Requirements*, *Description*, *Who this course is for*, the
+  certificate, *Instructor*, progress export and questions. `course.yaml` gains `requirements` and `about`.
+- **Lesson player**: a dark bar replaces the site header (the course, a progress ring, XP, streak); a *Course content*
+  sidebar lists every module and lesson with ticks for lessons done, scrolled to the current one. On narrow screens it
+  follows the lesson.
+- No ratings, reviews, enrolment numbers or named instructors: the Academy has none, so none are shown.
+- Tests: the site test checks the new layouts and that no such numbers appear; every page passes the accessibility audit
+  in light and dark themes.
+
 ## 1.0.0 · 2026-11-30
 
 The Academy in its own repository, so new courses do not touch the company website.

@@ -20,6 +20,8 @@ const syllabusPart = z.object({ id: z.string(), title: z.string(), summary: z.st
 const courseSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/), status, title: z.string(), short: z.string(), description: z.string().max(220), summary: z.string(),
   level: z.string(), audience: z.array(z.string()), outcomes: z.array(z.string()), parts: z.array(syllabusPart).min(1),
+  /** What a learner needs before starting, and a few paragraphs about the course, for the course page. */
+  requirements: z.array(z.string()).default([]), about: z.array(z.string()).default([]),
   certificate: z.object({ title: z.string(), note: z.string(), open: z.boolean().default(false) }),
   /** The course thumbnail, drawn from brand elements (src/templates/course-thumbnail.ts). */
   thumbnail: z.object({ number: z.number().int().min(1).max(99), tagline: z.string().min(3).max(44), motif: z.enum(['network', 'modules']).default('modules') }),
@@ -96,3 +98,5 @@ export const lessonPath = (c: { id: string }, l: { moduleId: string; id: string 
 export const examOpen = (c: Course): boolean => !!c.exam && c.certificate.open;
 export const examPath = (c: { id: string }): string => `/${c.id}/exam`;
 export const hours = (minutes: number): string => (minutes < 90 ? `${minutes} min` : `${Math.round(minutes / 6) / 10} h`);
+/** A length as hours and minutes, the way course lengths are usually written: 45 min, 2h 15m, 57h 50m. */
+export const duration = (minutes: number): string => (minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)}h${minutes % 60 ? ` ${minutes % 60}m` : ''}`);

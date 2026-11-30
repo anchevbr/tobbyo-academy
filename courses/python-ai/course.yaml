@@ -205,13 +205,14 @@ parts:
           - { id: checkpoint-sensor-data, title: "Checkpoint: sensor data", minutes: 50 }
       - id: m14
         title: Working with data
-        summary: "Load, clean, explore and summarise real-looking datasets, and present what you find honestly."
+        summary: "Load, clean, explore and summarise real-looking datasets, show them clearly, and draw honest conclusions."
         lessons:
-          - { id: tabular-data, title: "Tabular data", minutes: 30 }
-          - { id: cleaning-data, title: "Cleaning data", minutes: 35 }
-          - { id: exploring-data, title: "Exploring and summarising", minutes: 30 }
-          - { id: showing-data, title: "Showing data clearly", minutes: 25 }
-          - { id: checkpoint-dataset-report, title: "Checkpoint: dataset report", minutes: 40 }
+          - { id: tabular-data, title: "Tabular data", minutes: 40 }
+          - { id: cleaning-data, title: "Cleaning data", minutes: 40 }
+          - { id: exploring-data, title: "Exploring and summarising", minutes: 40 }
+          - { id: showing-data, title: "Showing data clearly", minutes: 35 }
+          - { id: honest-conclusions, title: "Honest conclusions", minutes: 35 }
+          - { id: checkpoint-dataset-report, title: "Checkpoint: dataset report", minutes: 60 }
       - id: m15
         title: Machine learning foundations
         summary: "What learning from data means, linear regression and gradient descent by hand, evaluation and overfitting."

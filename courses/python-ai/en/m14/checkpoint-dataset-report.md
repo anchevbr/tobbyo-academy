@@ -2,23 +2,148 @@
 title: "Checkpoint: dataset report"
 status: published
 packages: [numpy]
-description: "Module 14 checkpoint: take two weeks of messy café orders from raw CSV to a clean dataset, answer business questions, and write an honest report with a data-quality section."
+description: "Module 14 checkpoint: take two weeks of messy café orders from a raw CSV export to clean data, answer the owner's questions, and write an honest report with a data quality section."
 objectives:
-  - "Run the whole data journey: load, clean, explore, report"
-  - "Answer business questions with group-by aggregations and fair comparisons"
-  - "Write a report that states what was done to the data and what the numbers rest on"
+  - "Take a dataset on the whole journey: load, clean, check, explore and report"
+  - "Answer real questions with groups, rates and fair comparisons"
+  - "Write a report that says what was done to the data and how much each number rests on"
 ---
-Café Kiln's owner wants to know how the last two weeks went: what sells, when it is busy, how people pay, and whether weekends are different. The till exported every order to `cafe_orders.csv`, with all the usual problems: inconsistent item names, decimal commas, a few dates in another format, missing or negative quantities, missing categories and some duplicated rows.
+The owner of the Corner Café wants to know how the last two weeks went. What sells best? When is the café busiest? Do people pay by card or cash? Are weekends different from weekdays?
 
-Your program will produce two things:
+The till exported every order to a file, `cafe_orders.csv`, and it has all the problems you met in this module: item names typed in different ways, decimal commas, a few dates in another format, missing or negative quantities, missing categories and some rows exported twice.
+
+This is the biggest checkpoint so far, and it uses every lesson in the module. Your program will produce two things:
 
 - a `summary` dictionary with the key figures, which the checks will read;
-- a short Markdown report, `report.md`, for the owner.
+- a short report, `report.md`, written for the owner in plain words.
+
+## Plan before you code
+
+Break the job into stages, and print something after each one, so you can see that it worked before you move on:
+
+| Stage | What to do | Lesson |
+|---|---|---|
+| 1. Load | read the CSV rows with `csv.DictReader` | Tabular data |
+| 2. Clean | drop duplicates, bad quantities and unreadable dates; tidy text and numbers; keep a log | Cleaning data |
+| 3. Fill | fill each missing category from the same item's usual category | Cleaning data |
+| 4. Columns | turn the clean rows into NumPy columns: item, category, revenue, hour, weekend, card | Tabular data |
+| 5. Explore | group by category and item, count per hour, compare weekdays and weekends **per order** | Exploring and summarising |
+| 6. Report | a sorted bar chart, the highlights with their counts, and a data quality section | Showing data, Honest conclusions |
+
+Two warm-ups first, for the trickiest parts.
+
+## Warm-up 1: fill the missing categories
+
+```exercise
+title: Fill the gaps from the item
+prompt: |
+  Some cleaned rows have an empty `category`. Write `fill_categories(rows)`, which changes the rows in place: each empty category is replaced by the category **most often recorded** for the same item in the other rows (use a `Counter` per item). It returns the number of categories it filled.
+
+  For the rows below, the cappuccino's category becomes `"coffee"` and the function returns `1`.
+starter: |
+  from collections import Counter
+
+  rows = [
+      {"item": "cappuccino", "category": "coffee"},
+      {"item": "croissant", "category": "bakery"},
+      {"item": "cappuccino", "category": ""},
+      {"item": "cappuccino", "category": "coffee"},
+  ]
+
+  def fill_categories(rows):
+      return 0
+solution: |
+  from collections import Counter
+
+  rows = [
+      {"item": "cappuccino", "category": "coffee"},
+      {"item": "croissant", "category": "bakery"},
+      {"item": "cappuccino", "category": ""},
+      {"item": "cappuccino", "category": "coffee"},
+  ]
+
+  def fill_categories(rows):
+      known = {}
+      for row in rows:
+          if row["category"]:
+              known.setdefault(row["item"], Counter())[row["category"]] += 1
+      filled = 0
+      for row in rows:
+          if not row["category"]:
+              row["category"] = known[row["item"]].most_common(1)[0][0]
+              filled += 1
+      return filled
+tests: |
+  data = [dict(r) for r in rows]
+  check(fill_categories(data) == 1, "fill_categories should return 1 for the example rows.")
+  check(data[2]["category"] == "coffee", "The empty cappuccino category should become 'coffee'.")
+  more = [
+      {"item": "tea", "category": "tea"},
+      {"item": "tea", "category": "drinks"},
+      {"item": "tea", "category": "tea"},
+      {"item": "tea", "category": ""},
+      {"item": "cake", "category": "bakery"},
+      {"item": "cake", "category": ""},
+  ]
+  check(fill_categories(more) == 2 and more[3]["category"] == "tea" and more[5]["category"] == "bakery", "Each gap should be filled with the item's most common category: tea → 'tea', cake → 'bakery'.")
+hints:
+  - "First pass: for every row with a category, add 1 to known[item][category], where known[item] is a Counter."
+  - "Second pass: for every row with an empty category, use known[item].most_common(1)[0][0]."
+  - "Count how many you filled, and return that number."
+```
+
+## Warm-up 2: an honest comparison sentence
+
+```exercise
+title: Averages with their counts
+prompt: |
+  Write `compare_sentence(values, weekend)`. `values` is an array of order values and `weekend` a True/False mask of the same length. It returns one sentence that gives each average **with the number of orders behind it**:
+
+  `Average order: €3.75 on weekdays (4 orders), €5.90 at weekends (2 orders)`
+
+  (That is the sentence for the `values` and `weekend` in the starter.) Averages have 2 decimals. Print the sentence for the starter's data.
+starter: |
+  import numpy as np
+
+  values = np.array([3.0, 4.4, 5.6, 3.6, 4.0, 6.2])
+  weekend = np.array([False, False, True, False, False, True])
+
+  def compare_sentence(values, weekend):
+      return ""
+solution: |
+  import numpy as np
+
+  values = np.array([3.0, 4.4, 5.6, 3.6, 4.0, 6.2])
+  weekend = np.array([False, False, True, False, False, True])
+
+  def compare_sentence(values, weekend):
+      weekday_values = values[~weekend]
+      weekend_values = values[weekend]
+      return (f"Average order: €{weekday_values.mean():.2f} on weekdays ({len(weekday_values)} orders), "
+              f"€{weekend_values.mean():.2f} at weekends ({len(weekend_values)} orders)")
+
+  print(compare_sentence(values, weekend))
+tests: |
+  import numpy as np
+  values = np.array([3.0, 4.4, 5.6, 3.6, 4.0, 6.2])
+  weekend = np.array([False, False, True, False, False, True])
+  want = "Average order: €3.75 on weekdays (4 orders), €5.90 at weekends (2 orders)"
+  check(compare_sentence(values, weekend) == want, "Expected: " + want)
+  v2 = np.array([2.0, 4.0, 6.0, 8.0])
+  w2 = np.array([True, False, True, False])
+  check(compare_sentence(v2, w2) == "Average order: €6.00 on weekdays (2 orders), €4.00 at weekends (2 orders)", "The sentence should work for any values and mask.")
+  check(output.strip() == want, "Print the sentence for the starter's data.")
+hints:
+  - "values[~weekend] are the weekday orders, values[weekend] the weekend ones."
+  - "len(...) gives each count; {x:.2f} gives 2 decimals."
+```
 
 ## The report
 
+Now the whole job. Take it one stage at a time.
+
 ````exercise
-title: Two weeks at Café Kiln
+title: Two weeks at the Corner Café
 checkpoint: true
 xp: 60
 prompt: |
@@ -293,7 +418,7 @@ solution: |
 
   dates = sorted(r["date"] for r in rows)
   lines = [
-      "# Café Kiln sales report",
+      "# Corner Café sales report",
       "",
       f"Period: {dates[0]} to {dates[-1]}",
       f"Revenue: €{summary['revenue']:,.2f} from {len(rows)} orders",
@@ -397,23 +522,54 @@ hints:
   - "Build the report as a list of lines and join them with \"\\n\"."
 ````
 
+## Check your work
+
+Read your report as if you were the café owner, who knows nothing about Python:
+
+- Can you see at a glance what sells best? (The bar chart should be sorted.)
+- Does every average say how many orders it rests on?
+- Does the data quality section say how many rows were dropped, and why, and what was filled in?
+- Are the numbers rounded sensibly, with the euro sign and thousands commas?
+- Does any sentence claim more than the data shows? For example, "weekend customers are richer" is a guess; "weekend orders were larger on average" is what the data shows.
+
 ```quiz
 - q: "Why does the report include a data quality section?"
   options:
     - "To make it longer"
     - "So readers know what was removed or changed, and can judge how far to trust the numbers"
-    - "Because Markdown requires it"
+    - "Because Markdown needs it"
   answer: 1
-  explain: "Honest reports state their data's limits and the cleaning applied."
+  explain: "Honest reports state what was done to the data, and what it cannot tell you."
 - q: "Why give the number of orders next to each average?"
   options:
-    - "Averages based on few observations are less reliable; readers need to know"
-    - "It is required for the bar chart"
+    - "Averages based on few orders are less reliable, and readers need to know"
+    - "The bar chart needs it"
     - "To show the total revenue"
   answer: 0
-  explain: "The base of a statistic tells readers how much weight it can bear."
+  explain: "The count behind a number tells readers how much weight it can bear."
+- q: "Why are missing categories filled from the same item's usual category, but missing quantities are not filled at all?"
+  options:
+    - "Categories are text and quantities are numbers"
+    - "An item's category can be worked out reliably; a missing quantity cannot, so filling it would invent sales"
+    - "There were more missing quantities"
+  answer: 1
+  explain: "Fill only what you can work out reliably. Otherwise drop it and say so."
+- q: "Weekend orders were larger on average. Which sentence is honest?"
+  options:
+    - "Weekend customers are richer"
+    - "Weekend orders were larger on average, from fewer orders; we do not know why"
+    - "The café should close on weekdays"
+  answer: 1
+  explain: "Say what the data shows, with its counts, and keep guesses about the reasons separate."
+- q: "In what order should the cleaning checks run?"
+  options:
+    - "Any order: it makes no difference"
+    - "In a fixed, stated order, such as duplicates first, so each dropped row is counted once under one reason"
+    - "Dates first, always"
+  answer: 1
+  explain: "A fixed order makes the log clear and repeatable."
 ```
 
 ## Module complete
 
-You have taken a real-looking dataset from raw export to an honest report. Next comes the part of the course that many people start Python for: **machine learning**. You will see that it rests on exactly what you have just done, numbers in arrays, cleaned carefully and evaluated honestly.
+You have taken a real-looking dataset all the way from a messy export to an honest report: the everyday work of a data analyst. Next comes the part of the course that many people learn Python for: **machine learning**. You will see that it rests on exactly what you have just practised: numbers in arrays, cleaned carefully, and judged honestly.

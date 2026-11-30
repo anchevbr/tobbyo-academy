@@ -3,6 +3,24 @@
 All notable changes to Tobbyo Academy. Dates in ISO format. Earlier history (the course, the exam and certificates,
 0.2.0 to 0.3.1) is in tobbyo-website's changelog and git history.
 
+## 1.16.0 · 2026-11-30
+
+Module 14, *Working with data*, rewritten in the same style.
+
+- **Everyday pictures**: a class register for tables, index cards versus spreadsheet columns, a favourite-fruit form
+  for messy data, piles of sweets for split-apply-combine, house points for totals versus rates, a magician's trick
+  for misleading charts.
+- Tables: rows and columns, loading CSV files into NumPy columns, a five-step first look, and one `select` helper for
+  filtering and sorting. Cleaning: a gallery of problems, fix, fill, drop or flag, small tested functions, a log,
+  and checks with `assert`. Exploring: grouping with dictionaries and with `np.unique` and `np.bincount`, pivot
+  tables, rates, medians and group sizes. Showing: choosing charts, text bar charts, honest axes, percentages with
+  their base, and clear tables.
+- **New lesson**: *Honest conclusions* (biased samples and survivorship bias, small samples and luck shown by
+  simulation, correlation versus causation, Simpson's paradox, and a shuffling test for "could it be luck?").
+- **More practice**: 9 → 22 exercises and 11 → 32 quiz questions. The dataset report checkpoint (now at the Corner
+  Café) adds a stage-by-stage plan, two warm-ups and a reading checklist. Module 14 is now 6 lessons, about 4 h 10 min
+  (was 2 h 40 min); 6,400 → 17,600 words.
+
 ## 1.15.0 · 2026-11-30
 
 Module 13, *Numerical Python with NumPy*, rewritten in the same style: the first module of Part 3.
@@ -18,7 +36,8 @@ Module 13, *Numerical Python with NumPy*, rewritten in the same style: the first
 - **More practice**: 9 → 24 exercises and 14 → 35 quiz questions. The sensor checkpoint (now on a school roof)
   explains `genfromtxt` and the (days, hours, sensors) shape, and adds two warm-ups. Module 13 is now 6 lessons,
   about 4 h 5 min (was 2 h 40 min); 6,000 → 18,800 words.
-- Lesson quizzes no longer repeat code from the private exam bank word for word.
+- Module 13's examples and quizzes no longer repeat code from the private exam bank word for word (earlier modules
+  will be aligned with the exam bank at the end of the rewrite).
 
 ## 1.14.1 · 2026-11-30
 
